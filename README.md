@@ -172,32 +172,29 @@ backend, Python version and diagnostics.
 P = executed sites that reached ≥ 1 project function; recall = LTB resolved
 them right / |P|; headroom = 1 − recall; `src` = call sites outside test code.
 
-> **Outdated.** The numbers below (run of 2026-11-17) were measured with an
-> LTB that did not resolve Python relative imports (`from .mod import x`;
-> fixed in LTB `217a814`). They overstate the headroom; that run's data is
-> gone. Rebuild with the pinned LTB before quoting any of them.
-
-Run of 2026-11-17 — DyPyBench, 37 of 46 permissive projects (9 dropped, see
-`runs.jsonl`), pooled:
+Run of 2026-12-14 — LTB `c8c661f` (pinned), DyPyBench, 38 of 46 permissive
+projects; 8 dropped (install ×5: thefuck, python-future, graphene,
+elasticsearch-dsl-py, pyvips; broken suite ×2: uvicorn, black; no commit
+before the pin date ×1: akshare — see `runs.jsonl`), pooled:
 
 | scope | P | recall | headroom | unresolved | instantiation | name-cand recall | unique & right | no name cand |
 |---|---|---|---|---|---|---|---|---|
-| all | 61 605 | 34.3 % | 65.7 % | 39 950 | 5 382 | 91.0 % | 34.8 % | 6.4 % |
-| **src** | 16 506 | **53.0 %** | **47.0 %** | 7 520 | 504 | 85.0 % | 37.3 % | 11.1 % |
+| all | 62 157 | 37.8 % | 62.2 % | 38 170 | 5 391 | 90.6 % | 31.4 % | 6.8 % |
+| **src** | 16 693 | **58.1 %** | **41.9 %** | 6 751 | 511 | 83.2 % | 30.0 % | 12.6 % |
 
-Per project (src, P ≥ 30, n = 34): recall median 53 %, IQR 41–61 %,
-range 22–84 %. LTB precision on executed resolved sites: 97.1 % pooled
-(629 / 22 017 wrong), median 98.8 %. Low outlier python-decouple (38 %): a
-test parameter `config` (a fixture value) shadows the fixture *function*
-`config`, and the `name` rule binds to the function. Name-candidate columns
-are over unresolved, non-instantiation sites. LTB (dev only): src recall 82 %.
+Per project (src, P ≥ 30, n = 37): recall median 60 %, IQR 46–70 %,
+range 31–89 %. LTB precision on executed resolved sites: 97.4 % pooled
+(657 / 25 308 wrong), median 99.0 %. Name-candidate columns are over
+unresolved, non-instantiation sites.
 
-Dataset (`dataset.py`, seed 13): 25 / 6 / 6 projects; train A 5 506,
-B 32 114, C 23 114, D 49 722 examples; eval val 1 139 / test 875 sites
-(987 / 854 without instantiation).
-5-fold CV (seed 13): 21–23 train projects per rotation; test sites per
-fold 1 021 / 1 911 / 1 651 / 1 408 / 1 529 (7 520 in all = every unresolved
-src site); train B 21–26 k, A 4.0–5.0 k examples.
+The run of 2026-11-17 (37 projects, LTB without relative-import resolution)
+gave src recall 53.0 % / headroom 47.0 % (7 520 unresolved src sites); the
+fix in LTB `217a814` resolves ≈ 770 of them. That run's data is gone.
+
+5-fold CV (`dataset.py --folds 5`, seed 13): 22–24 train projects per
+rotation; test sites per fold 896 / 1 733 / 1 540 / 1 231 / 1 351 (6 751 in
+all = every unresolved src site; 6 240 without instantiation); train
+A 3.5–4.5 k, B 19–29 k, C 16–20 k, D 32–44 k examples.
 
 ## Matching rules
 
