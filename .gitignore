@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# dataset work dirs (clones, venvs, traces): keep outside the repo or here
+work/
+data/

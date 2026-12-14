@@ -1,0 +1,99 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Completing Static Call Graphs with\\Runtime-Supervised Graph Neural Networks}
+
+\author{\IEEEauthorblockN{NAME SURNAME (Student No.\ XXXXXXX)}
+\IEEEauthorblockA{Deep Learning Course Project 2026 --- Route 1 (own dataset)}}
+
+\maketitle
+
+\noindent\textbf{1) The idea.}
+Call graphs underpin impact analysis, refactoring tools and guardrails for AI
+coding agents. In dynamic languages such as Python, a sound static analyser
+must leave many call sites unresolved (dynamic dispatch, \texttt{getattr},
+callbacks, duck typing): our own multi-language analyser LTB~\cite{ltb} marks
+them as \emph{external}, and even the state-of-the-art PyCG reaches only
+69.9\% recall~\cite{pycg}. We will learn to predict the missing targets,
+turning ``unknown'' call sites into ranked, confidence-scored candidate edges.
+
+\smallskip\noindent\textbf{2) Why it is novel.}
+PyCG~\cite{pycg} is rule-based and does not learn. AutoPruner~\cite{autopruner}
+and Utture et al.~\cite{utture} use learning to \emph{remove} false-positive
+edges from over-approximate Java call graphs. Type4Py~\cite{type4py} learns
+Python types but does not produce call edges. \textbf{Our project learns to
+\emph{add} missing edges to a sound but incomplete Python call graph,
+supervised by a new dataset of runtime-observed calls aligned to static call
+sites.}
+
+\smallskip\noindent\textbf{3) Data.}
+We build the dataset ourselves. We select 20 permissively licensed Python
+projects with pytest suites. \emph{Static side:} LTB parses each project into a
+graph (functions, classes, \texttt{CALLS}/\texttt{INHERITS}/\texttt{IMPORTS}
+edges, call-site file and line). \emph{Dynamic side:} we run each test suite
+under a \texttt{sys.setprofile} tracer and record (caller, call line, callee)
+triples, mapped to LTB node IDs through qualified names. The label of a call
+site that LTB left unresolved is its runtime callee. We expect 5k--20k
+labelled call sites, to be measured in week 1. Labelling is fully automatic.
+The data contains no information about people, so no consent is needed. We
+respect project licences and release the scripts and derived graphs. Splits
+are by project (14/3/3) to avoid leakage.
+
+\smallskip\noindent\textbf{4) Method.}
+\emph{Baselines:} (a) LTB as is, which abstains; (b) a name-matching heuristic
+that ranks same-named functions by import proximity; (c) PyCG.
+\emph{DL approach:} for each unresolved site, the candidates are the project
+functions whose name matches the called attribute. A GraphSAGE/GAT encoder
+over the LTB graph (node type, arity, parent class, fan-in/out, plus a frozen
+UniXcoder embedding of the code) represents caller and candidate. A text
+encoder represents the call-site snippet. An MLP scores each (site, candidate)
+pair and is trained with a listwise ranking loss (PyTorch Geometric, one
+Colab/Kaggle GPU).
+
+\smallskip\noindent\textbf{5) Evaluation.}
+On held-out projects: Top-1 accuracy, MRR and Recall@5 for unresolved sites;
+a precision--coverage curve (share of sites resolved at $\geq$90\% precision);
+and recall of the completed call graph against the runtime graph, compared
+with (a)--(c). \emph{Ablations:} text-only vs.\ graph-only vs.\ both;
+with and without \texttt{INHERITS} edges.
+
+\smallskip\noindent\textbf{6) Roadmap.}
+
+\noindent{\footnotesize
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Nov 13--22 & Project selection, tracer, LTB--runtime alignment, statistics \\
+Nov 23--Dec 6 & Baselines (a)--(c), feature extraction \\
+Dec 7--20 & GNN ranking model, training, ablations \\
+Last lecture & Presentation: dataset and first results \\
+Until deadline & Error analysis, 4-page paper, public code \\
+\bottomrule
+\end{tabular}}
+
+\smallskip\noindent\textbf{7) Risks and fallback.}
+\emph{Low test coverage gives few labels:} add projects, and also use
+already-resolved runtime edges as training signal. \emph{Alignment failures}
+(decorators, lambdas, C extensions): filter them and report the rate.
+\emph{Large candidate sets:} restrict to name matches. \emph{Limited GPU:}
+precompute frozen embeddings. \emph{Fallback:} if the GNN does not beat the
+baselines, the dataset and an analysis of where static resolution fails remain
+the contribution.
+
+\begin{thebibliography}{6}
+\footnotesize
+\bibitem{ltb} LTB: code graph intelligence platform (authors' own tool), 2026.
+\bibitem{pycg} V. Salis \emph{et al.}, ``PyCG: Practical call graph generation
+in Python,'' in \emph{Proc. ICSE}, 2021.
+\bibitem{autopruner} T. Le-Cong \emph{et al.}, ``AutoPruner: Transformer-based
+call graph pruning,'' in \emph{Proc. ESEC/FSE}, 2022.
+\bibitem{utture} A. Utture \emph{et al.}, ``Striking a balance: Pruning
+false-positives from static call graphs,'' in \emph{Proc. ICSE}, 2022.
+\bibitem{type4py} A. M. Mir \emph{et al.}, ``Type4Py: Practical deep similarity
+learning-based type inference for Python,'' in \emph{Proc. ICSE}, 2022.
+\end{thebibliography}
+
+\end{document}

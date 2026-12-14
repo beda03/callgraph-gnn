@@ -1,0 +1,103 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Does Code Structure Matter? Graph-Diff Features\\for Predicting the Fate of AI-Agent Pull Requests}
+
+\author{\IEEEauthorblockN{NAME SURNAME (Student No.\ XXXXXXX)}
+\IEEEauthorblockA{Deep Learning Course Project 2026 --- Route 2 (problem from our field)}}
+
+\maketitle
+
+\noindent\textbf{1) The idea.}
+Autonomous coding agents (Codex, Copilot, Devin, Cursor, Claude Code) now
+open hundreds of thousands of pull requests (PRs), yet these PRs are accepted
+less often than human ones~\cite{aidev1}. Current predictors rely on PR
+metadata such as size, submitter and review activity. Much of this is unknown
+before the agent submits the PR. We ask whether the \emph{architectural
+footprint} of a change, meaning what it touches in the code dependency graph,
+predicts its fate. If it does, the signal can drive a pre-submission
+guardrail for agents.
+
+\smallskip\noindent\textbf{2) Why it is novel.}
+Li et al.~\cite{aidev1,aidev2} release the AIDev dataset with descriptive
+analyses. Yoshioka et al.~\cite{yoshioka} regress merge outcomes on 64
+metadata features and find that submitter attributes dominate.
+Pansuriya et al.~\cite{pansuriya} predict acceptance with tree-based models on
+PR-level features. DeepJIT~\cite{deepjit} learns from the \emph{text} of human
+commits. \textbf{None of them models the structural change in the dependency
+graph, and none restricts itself to information available before
+submission. We measure what structure adds beyond metadata.}
+
+\smallskip\noindent\textbf{3) Data.}
+We start from the public AIDev-pop subset~\cite{aidev2} and keep PRs to Python
+and TypeScript repositories. We sample about 3k PRs, balanced between merged
+and closed, from about 300 repositories. For each PR we check out the base and
+head commits and run our analyser LTB~\cite{ltb} on the touched files and
+their one-hop neighbours. From the two graphs we derive a \emph{graph diff}:
+added, removed and modified functions and edges, blast radius (transitive
+callers), cross-module edges and architecture-rule violations. This enriched
+dataset is our contribution.
+\emph{Labels:} (a) merged vs.\ closed without merge; (b) secondary, for merged
+PRs: whether a fix or revert commit touches the same functions within 30
+days. \emph{People:} we use no submitter identity. Account names are hashed,
+and we follow the AIDev licence.
+
+\smallskip\noindent\textbf{4) Method.}
+\emph{Baselines:} (i) gradient boosting on pre-submission metadata (size,
+files, agent, description length), mirroring~\cite{yoshioka,pansuriya};
+(ii) a DeepJIT-style CNN on the textual diff~\cite{deepjit}.
+\emph{DL approach:} a dual encoder. A GAT encodes the change subgraph
+(changed nodes plus their $k$-hop neighbourhood, flagged as
+added/removed/modified) and pools it to a vector. A frozen UniXcoder embeds
+the diff text. The two vectors are fused and passed to an MLP classifier.
+
+\smallskip\noindent\textbf{5) Evaluation.}
+AUC-ROC, F1 and MCC on a repository-disjoint split and on a time-based split
+(train on earlier PRs, test on later ones), compared with (i) and (ii).
+\emph{Ablations:} without the graph branch; without the text branch; without
+blast-radius features; results per agent. SHAP values show which structural
+signals matter.
+
+\smallskip\noindent\textbf{6) Roadmap.}
+
+\noindent{\footnotesize
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Nov 13--24 & Download and filter AIDev; checkout + LTB pipeline, 200-PR pilot \\
+Nov 25--Dec 8 & Scale to $\sim$3k PRs; baselines (i)--(ii) \\
+Dec 9--22 & GAT fusion model, ablations, SHAP analysis \\
+Last lecture & Presentation: pipeline and first results \\
+Until deadline & Label (b), error analysis, 4-page paper, code \\
+\bottomrule
+\end{tabular}}
+
+\smallskip\noindent\textbf{7) Risks and fallback.}
+\emph{Slow checkouts or deleted repositories:} use cached shallow clones and
+reduce the sample; 1k PRs is still enough for the ablation.
+\emph{Outcomes driven by maintainer policy rather than code:} use
+repository-disjoint splits and report this honestly.
+\emph{LTB parse failures:} restrict to Python and TypeScript.
+\emph{Fallback:} if structure adds little, that negative result is still a
+measurable insight for agent guardrails.
+
+\begin{thebibliography}{6}
+\footnotesize
+\bibitem{aidev1} H. Li, H. Zhang, and A. E. Hassan, ``The rise of AI teammates
+in software engineering (SE) 3.0,'' arXiv:2507.15003, 2025.
+\bibitem{aidev2} H. Li, H. Zhang, and A. E. Hassan, ``AIDev: Studying AI coding
+agents on GitHub,'' in \emph{Proc. MSR}, 2026.
+\bibitem{yoshioka} Yoshioka \emph{et al.}, ``Let's make every pull request
+meaningful: An empirical analysis of developer and agentic pull requests,'' in
+\emph{Proc. MSR}, 2026.
+\bibitem{pansuriya} K. G. Pansuriya \emph{et al.}, ``Predicting acceptance and
+review effort in human and agent pull requests,'' arXiv:2607.12057, 2026.
+\bibitem{deepjit} T. Hoang \emph{et al.}, ``DeepJIT: An end-to-end deep learning
+framework for just-in-time defect prediction,'' in \emph{Proc. MSR}, 2019.
+\bibitem{ltb} LTB: code graph intelligence platform (authors' own tool), 2026.
+\end{thebibliography}
+
+\end{document}

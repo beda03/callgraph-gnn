@@ -1,0 +1,94 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Learning the Blast Radius: Graph Neural Networks\\for Cold-Start Co-Change Prediction}
+
+\author{\IEEEauthorblockN{NAME SURNAME (Student No.\ XXXXXXX)}
+\IEEEauthorblockA{Deep Learning Course Project 2026 --- Route 1 (own dataset)}}
+
+\maketitle
+
+\noindent\textbf{1) The idea.}
+When a developer or an AI agent changes a function, other functions that
+depend on it often have to change too. Missed co-changes cause bugs.
+Traversal-based impact analysis, such as the blast-radius query of our tool
+LTB~\cite{ltb}, returns every transitive caller, which is far too many.
+History-based recommenders need many past commits and fail on new code. We
+learn which neighbours in the code graph \emph{actually} change together.
+
+\smallskip\noindent\textbf{2) Why it is novel.}
+ROSE~\cite{rose} mines association rules from version history, so it cannot
+help code without history. CoRanker~\cite{coranker} ranks co-changed methods
+with learning-to-rank and finds historical co-change frequency the strongest
+feature. FixLocator~\cite{fixlocator} uses a graph network over co-change
+information for fault localisation, not for change recommendation.
+\textbf{Our project trains an inductive GNN on a cross-file, multi-language
+call and inheritance graph to predict a function's co-change partners
+\emph{without} using that function's history (cold start).}
+
+\smallskip\noindent\textbf{3) Data.}
+We mine our own dataset from 8--10 active open-source repositories (Python
+and TypeScript) over the last two years. For each commit, excluding merges
+and commits touching more than 30 files, we map diff hunks to functions by
+line range to obtain co-changed sets. LTB is not incremental, so we take
+graph snapshots every 100 commits. We match functions across snapshots by
+their qualified ID (\texttt{path:Class.name}); renamed functions are dropped
+and the match rate is reported. We expect 20k--50k commits and more than 100k
+positive pairs. Labels come automatically from history. We store no author
+information, so no consent is needed.
+
+\smallskip\noindent\textbf{4) Method.}
+\emph{Baselines:} (i) LTB blast radius ranked by graph distance;
+(ii) ROSE-style association rules~\cite{rose}; (iii) a same-file and
+name-similarity heuristic.
+\emph{DL approach:} a GraphSAGE encoder over the snapshot graph. Node features
+are type, size, complexity, fan-in/out and a frozen UniXcoder embedding of the
+code. A link-prediction decoder takes the first changed function as the query
+and ranks the others.
+
+\smallskip\noindent\textbf{5) Evaluation.}
+We use a time-based split: train on the oldest 80\% of commits and test on the
+newest 20\%. We report Recall@5/10, MRR and NDCG@5 against (i)--(iii),
+separately for \emph{warm} functions ($\geq$5 past changes) and \emph{cold}
+ones ($<$2). \emph{Ablations:} without text features; without graph edges
+(MLP only); edge types (\texttt{CALLS} only vs.\ adding
+\texttt{INHERITS}/\texttt{IMPORTS}); a hybrid with history features.
+
+\smallskip\noindent\textbf{6) Roadmap.}
+
+\noindent{\footnotesize
+\begin{tabular}{@{}p{0.27\columnwidth}p{0.66\columnwidth}@{}}
+\toprule
+Nov 13--24 & Repository selection, commit mining, snapshot pipeline \\
+Nov 25--Dec 8 & Dataset statistics; baselines (i)--(iii) \\
+Dec 9--22 & GNN training, warm/cold evaluation, ablations \\
+Last lecture & Presentation: dataset and first results \\
+Until deadline & Error analysis, 4-page paper, public code \\
+\bottomrule
+\end{tabular}}
+
+\smallskip\noindent\textbf{7) Risks and fallback.}
+\emph{Slow re-parsing:} increase the snapshot interval.
+\emph{Unstable IDs across snapshots:} use qualified-name matching and report
+the match rate. \emph{Noisy, tangled commits:} filter large and
+formatting-only commits. \emph{Fallback:} if the GNN cannot beat history on
+warm functions, we narrow the claim to cold-start functions, where history
+methods have no signal.
+
+\begin{thebibliography}{6}
+\footnotesize
+\bibitem{ltb} LTB: code graph intelligence platform (authors' own tool), 2026.
+\bibitem{rose} T. Zimmermann \emph{et al.}, ``Mining version histories to guide
+software changes,'' in \emph{Proc. ICSE}, 2004.
+\bibitem{coranker} Y. Jia, A. E. Hassan, and Y. Zou, ``Enhancing software
+maintenance: A learning to rank approach for co-changed method
+identification,'' arXiv:2411.19099, 2024.
+\bibitem{fixlocator} Y. Li, S. Wang, and T. N. Nguyen, ``Fault localization to
+detect co-change fixing locations,'' in \emph{Proc. ESEC/FSE}, 2022.
+\end{thebibliography}
+
+\end{document}

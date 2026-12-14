@@ -1,0 +1,468 @@
+{
+ "source": "DyPyBench text/github-url.txt (sola-st/DyPyBench, 50 projects)",
+ "pin": {
+  "before": "2023-01-18",
+  "rule": "last commit on the default branch before this date"
+ },
+ "licence_note": "SPDX from the GitHub API (2026-11-17); entries marked manual were read from the LICENSE file because GitHub reports NOASSERTION.",
+ "projects": [
+  {
+   "name": "grab",
+   "repo": "lorien/grab",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements_dev.txt"
+  },
+  {
+   "name": "pythonrobotics",
+   "repo": "AtsushiSakai/PythonRobotics",
+   "license": "MIT",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements/requirements.txt"
+  },
+  {
+   "name": "flask-api",
+   "repo": "flask-api/flask-api",
+   "license": "BSD-2-Clause",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "flask_api/tests",
+   "requirements": null
+  },
+  {
+   "name": "schedule",
+   "repo": "dbader/schedule",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "test_schedule.py",
+   "requirements": "requirements-dev.txt"
+  },
+  {
+   "name": "pillow",
+   "repo": "python-pillow/Pillow",
+   "license": "MIT-CMU",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "Tests",
+   "requirements": null
+  },
+  {
+   "name": "supervisor",
+   "repo": "Supervisor/supervisor",
+   "license": "BSD-like (repoze)",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "supervisor/tests",
+   "requirements": null
+  },
+  {
+   "name": "streamparse",
+   "repo": "Parsely/streamparse",
+   "license": "Apache-2.0",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "test",
+   "requirements": "test-requirements.txt"
+  },
+  {
+   "name": "dh-virtualenv",
+   "repo": "spotify/dh-virtualenv",
+   "license": "GPL-2.0",
+   "license_source": "github",
+   "permissive": false,
+   "test_path": "test",
+   "requirements": "dev-requirements.txt",
+   "excluded": "not permissively licensed"
+  },
+  {
+   "name": "pdoc",
+   "repo": "mitmproxy/pdoc",
+   "license": "MIT-0",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "test",
+   "requirements": "requirements-dev.txt"
+  },
+  {
+   "name": "click",
+   "repo": "pallets/click",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements/tests.txt"
+  },
+  {
+   "name": "delegator.py",
+   "repo": "amitt001/delegator.py",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "python-patterns",
+   "repo": "faif/python-patterns",
+   "license": "none",
+   "license_source": "no LICENSE file",
+   "permissive": false,
+   "test_path": "tests",
+   "requirements": "requirements-dev.txt",
+   "excluded": "no licence (all rights reserved)"
+  },
+  {
+   "name": "uvicorn",
+   "repo": "encode/uvicorn",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements.txt"
+  },
+  {
+   "name": "pydub",
+   "repo": "jiaaro/pydub",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "test/test.py",
+   "requirements": null
+  },
+  {
+   "name": "pyjwt",
+   "repo": "jpadilla/pyjwt",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "cerberus",
+   "repo": "pyeve/cerberus",
+   "license": "ISC",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "cerberus/tests",
+   "requirements": null
+  },
+  {
+   "name": "python-diskcache",
+   "repo": "grantjenks/python-diskcache",
+   "license": "Apache-2.0",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements.txt"
+  },
+  {
+   "name": "errbot",
+   "repo": "errbotio/errbot",
+   "license": "GPL-3.0",
+   "license_source": "github",
+   "permissive": false,
+   "test_path": "tests",
+   "requirements": "requirements.txt",
+   "excluded": "not permissively licensed"
+  },
+  {
+   "name": "black",
+   "repo": "psf/black",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "test_requirements.txt"
+  },
+  {
+   "name": "thefuck",
+   "repo": "nvbn/thefuck",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements.txt"
+  },
+  {
+   "name": "python-future",
+   "repo": "PythonCharmers/python-future",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "python-decouple",
+   "repo": "HBNetwork/python-decouple",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements.txt"
+  },
+  {
+   "name": "arrow",
+   "repo": "arrow-py/arrow",
+   "license": "Apache-2.0",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements/requirements-tests.txt"
+  },
+  {
+   "name": "pudb",
+   "repo": "inducer/pudb",
+   "license": "MIT",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "test",
+   "requirements": "requirements.dev.txt"
+  },
+  {
+   "name": "akshare",
+   "repo": "akfamily/akshare",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements-dev.txt"
+  },
+  {
+   "name": "seaborn",
+   "repo": "mwaskom/seaborn",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "pyfilesystem2",
+   "repo": "PyFilesystem/pyfilesystem2",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "wtforms",
+   "repo": "wtforms/wtforms",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "funcy",
+   "repo": "Suor/funcy",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "test_requirements.txt",
+   "extra_requirements": [
+    "whatever>=0.7"
+   ],
+   "note": "test dep whatever==0.6 does not import on Python 3.12 (code() signature); 0.7 does"
+  },
+  {
+   "name": "graphene",
+   "repo": "graphql-python/graphene",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "graphene/tests",
+   "requirements": null
+  },
+  {
+   "name": "geopy",
+   "repo": "geopy/geopy",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "test",
+   "requirements": null
+  },
+  {
+   "name": "pyquery",
+   "repo": "gawel/pyquery",
+   "license": "BSD-3-Clause",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "requests",
+   "repo": "psf/requests",
+   "license": "Apache-2.0",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements-dev.txt"
+  },
+  {
+   "name": "blinker",
+   "repo": "pallets-eco/blinker",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "zerorpc-python",
+   "repo": "0rpc/zerorpc-python",
+   "license": "MIT",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "elasticsearch-dsl-py",
+   "repo": "elastic/elasticsearch-dsl-py",
+   "license": "Apache-2.0",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "marshmallow",
+   "repo": "marshmallow-code/marshmallow",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "pypdf",
+   "repo": "py-pdf/pypdf",
+   "license": "BSD-3-Clause",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements/dev.txt"
+  },
+  {
+   "name": "lektor",
+   "repo": "lektor/lektor",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "celery",
+   "repo": "celery/celery",
+   "license": "BSD-3-Clause",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "t",
+   "requirements": "requirements/test.txt"
+  },
+  {
+   "name": "furl",
+   "repo": "gruns/furl",
+   "license": "Unlicense",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "moviepy",
+   "repo": "Zulko/moviepy",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "webassets",
+   "repo": "miracle2k/webassets",
+   "license": "BSD-2-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements-dev.pip"
+  },
+  {
+   "name": "html2text",
+   "repo": "Alir3z4/html2text",
+   "license": "GPL-3.0",
+   "license_source": "github",
+   "permissive": false,
+   "test_path": "test",
+   "requirements": null,
+   "excluded": "not permissively licensed"
+  },
+  {
+   "name": "gunicorn",
+   "repo": "benoitc/gunicorn",
+   "license": "MIT",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": "requirements_dev.txt"
+  },
+  {
+   "name": "mezzanine",
+   "repo": "stephenmcd/mezzanine",
+   "license": "BSD-2-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "code2flow",
+   "repo": "scottrogowski/code2flow",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "pickledb",
+   "repo": "patx/pickledb",
+   "license": "BSD-3-Clause",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests.py",
+   "requirements": null
+  },
+  {
+   "name": "pyvips",
+   "repo": "libvips/pyvips",
+   "license": "MIT",
+   "license_source": "github",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  },
+  {
+   "name": "structlog",
+   "repo": "hynek/structlog",
+   "license": "MIT OR Apache-2.0",
+   "license_source": "manual (GitHub: NOASSERTION)",
+   "permissive": true,
+   "test_path": "tests",
+   "requirements": null
+  }
+ ]
+}
