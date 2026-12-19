@@ -181,6 +181,220 @@ against 537; (d) 81.9 %, computed after the run). That comes from the test
 fakes in supervisor. Without supervisor import order is better (461 against
 416), as it is over the 6 006 sites (497 against 443).
 
+## Model inputs (`features.py`, `embed.py`)
+
+```bash
+uv run python pipeline/embed.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates
+```
+
+`features.py` reads `graph.json`, the candidates and the source code; it never
+opens a file with runtime data. Of a call site it keeps a fixed list of
+fields, without LTB's own answer (`status`, `target`, `rule`).
+
+| input | what |
+|---|---|
+| graph | Python nodes and the externals they call; all edge types (methods tied to their class by line range) |
+| node (17 numbers) | kind, arity, in a class, number of its bases and subclasses, fan-in/out |
+| site × candidate (12) | source (name, class, PyCG, arity), accepts the arguments, same class / superclass / subclass of the caller, import proximity as in baseline (d) |
+| site (4) | PyCG's status: project target, outside, unresolved, unmatched |
+| text | frozen UniXcoder embedding (768) of every node and every call site |
+
+Fan-in/out are computed on request from the CALLS edges the model may see,
+after masking, and never stored. Texts: a function is its source; a class or
+file is its source with each definition inside cut to its first line; a call
+site is the whole call expression, then the code from 3 lines before to 3
+lines after. `embed.py` encodes each distinct text once with
+`microsoft/unixcoder-base`, pinned to one revision (encoder-only mode, mean
+over all tokens, at most 512), and records model, weights and library
+versions in the run's `manifest.json`.
+
+Run of 2026-12-19: 59 349 nodes and 92 523 call sites, 143 854 distinct texts,
+25 minutes on an Apple M5; 2 295 nodes and 84 sites are cut at 512 tokens.
+
+## Models (`model.py`, `train.py`)
+
+```bash
+uv run python pipeline/train.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates \
+    --embeddings ~/dl_work/v2/runs/<date>-step3-embeddings --baselines ~/dl_work/v2/runs/<date>-step2-baselines-r2
+```
+
+Two rankers with the same inputs and the same MLP over (site, candidate)
+pairs. `text` uses each node's own embedding and numbers; `gnn` first sends
+them through two GraphSAGE layers with separate weights per edge type and
+direction. Their difference is what message passing adds. Both also score
+"none of these", so that library-only sites of the training projects can teach
+them when not to answer; the confidence is the probability of the first
+candidate. Listwise loss, training configuration B.
+
+Per rotation, the learning rate, dropout and epoch are picked on the
+validation fold; the chosen setting is trained with three seeds and their
+probabilities are averaged. Test folds are predicted once, after all tuning.
+
+Run of 2026-12-19 (CPU, 63 minutes, 2 to 5.5 GB), 6 743 sites:
+
+| method | Top-1 | MRR | Recall@5 | Top-1 over folds | PyCG misses (1 322) | a target outside test code (6 006) |
+|---|---|---|---|---|---|---|
+| (d) PyCG, then name / class / arity | 79.9 % | 0.867 | 94.8 % | 79.8 ± 12.3 % | 50.0 % | 87.1 % |
+| `text` | 81.8 % | 0.881 | 95.5 % | 82.0 ± 11.4 % | 56.0 % | 88.6 % |
+| `gnn` | 81.7 % | 0.880 | 95.6 % | 81.9 ± 12.4 % | 56.6 % | 88.9 % |
+
+Differences in Top-1, points, with the 95 % interval over projects. The
+criterion, fixed before the run, asks for an interval above 0 on both groups:
+
+| | all 6 743 | 6 006 | criterion |
+|---|---|---|---|
+| `text` − (d) | +2.0 (−0.1 to +4.5) | +1.4 (−0.5 to +4.1) | not met |
+| `gnn` − (d) | +1.9 (+0.0 to +4.5) | +1.7 (−0.3 to +4.7) | not met |
+| `gnn` − `text` | −0.1 (−1.3 to +0.9) | +0.3 (−0.7 to +1.1) | not met |
+
+So neither model is shown to beat (d), and message passing adds nothing
+measurable to the same model without it. 75 of the 125 net sites `gnn` gains
+are in one project, pyfilesystem2. With the threshold picked for 90 % precision
+on validation, `gnn` reaches 78.0 % on test and resolves 34.2 % of the sites
+((d): 84.0 % and 18.0 %).
+
+Training on several CPU threads is not bit-for-bit repeatable, even with the
+same seed: a second run gives slightly different models. The numbers above come
+from the 30 saved ones, which reproduce the saved predictions exactly.
+
+## Ablations (`ablate.py`)
+
+```bash
+uv run python pipeline/ablate.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates \
+    --embeddings ~/dl_work/v2/runs/<date>-step3-embeddings --baselines ~/dl_work/v2/runs/<date>-step2-baselines-r2 \
+    --models ~/dl_work/v2/runs/<date>-step4-models-cpu
+```
+
+Retrains `gnn` with one kind of input set to 0: `no_pycg` (what PyCG said; its
+targets stay candidates), `graph_only` (no UniXcoder embeddings), `no_inherits`
+(no INHERITS edges, nor the numbers that come from them). Learning rate and
+dropout are those chosen for the full `gnn`; one CPU thread.
+
+With `--first <that run>` it trains two more: `pycg_free` (PyCG's targets are no
+candidates either; a list left empty gets the arity rule, ceiling 95.5 %) and
+`control` (the full `gnn` again, to see how much retraining alone changes). An
+input has an effect if the interval of the difference to step 4's `gnn`
+excludes 0, that difference is larger than the control's, and the interval of
+the difference to the control excludes 0 too.
+
+Runs of 2026-12-19 (88 and 54 minutes, one thread), Top-1 at 6 743 sites and
+difference in points:
+
+| trial | Top-1 | − `gnn` of step 4 | − `control` | effect |
+|---|---|---|---|---|
+| `control` | 81.0 % | −0.7 (−1.3 to −0.1) | | |
+| `graph_only` | 81.5 % | −0.2 (−1.0 to +0.7) | +0.5 (−0.4 to +1.5) | not shown |
+| `no_inherits` | 81.2 % | −0.5 (−1.4 to +0.1) | +0.2 (−0.5 to +0.7) | not shown |
+| `no_pycg` | 74.6 % | −7.2 (−8.9 to −5.8) | −6.5 (−8.2 to −4.9) | yes |
+| `pycg_free` | 63.3 % | −18.4 (−23.6 to −13.5) | −17.7 (−23.1 to −12.6) | yes |
+
+The 6 006 sites with a target outside test code give the same four verdicts.
+Training the same model again already moves Top-1 by 0.7 points, with an
+interval that excludes 0: the intervals cover the choice of projects, not the
+randomness of training. The six `gnn` of that setting (step 4 and `control`),
+averaged three against three, differ by 0.1 to 1.2 points, and 3 of the 10 splits
+have an interval that excludes 0. Read nothing into a difference below about 1.5
+points.
+
+Only PyCG's output has an effect that shows: about 60 % of the gain of `gnn` over
+(b), 18.4 of 30.7 points, depends on it. The inputs were removed one at a time, so
+one may stand in for another; `graph_only` keeps the PyCG and pair features, and
+in `no_inherits` the `class` candidates still follow INHERITS.
+
+`pycg_free` is 12.3 points (8.3 to 18.8) above (b) and 16.6 (9.6 to 22.8) below
+(d), but neither sees the same candidates. The order of (d) on the candidates of
+`pycg_free` reaches 56.1 %; `pycg_free` is 7.2 points (4.8 to 10.9) above it, and
+7.7 (5.1 to 11.7) at the 6 006 sites. This comparison was added after the results
+were seen. Whether that gain comes from the graph or the text is unknown: there
+is no `text` model without PyCG.
+
+## Edge level (`edges.py`)
+
+```bash
+uv run python pipeline/edges.py --work ~/dl_work/v2 --pycg ~/dl_work/v2/runs/<date>-step1-pycg \
+    --baselines ~/dl_work/v2/runs/<date>-step2-baselines-r2 --models ~/dl_work/v2/runs/<date>-step4-models-cpu
+```
+
+Reference: the 16 814 runtime edges (of 50 955) whose caller is outside test
+code. A completed graph is LTB's plus a method's first answer at each executed
+unresolved src site. Precision covers the edges an executed src site gives; a
+right target the tests never reached counts as wrong. Run of 2026-12-19:
+
+| graph | recall | over folds | precision |
+|---|---|---|---|
+| LTB | 46.4 % | 46.2 ± 6.7 % | 94.8 % |
+| PyCG | 85.2 % | 85.4 ± 5.7 % | 73.6 % |
+| LTB + PyCG | 86.1 % | 86.3 ± 6.3 % | 73.3 % |
+| LTB + (d), every site answered | 73.8 % | 73.7 ± 1.5 % | 45.2 % |
+| LTB + `text`, every site answered | 74.8 % | 74.7 ± 1.0 % | 42.1 % |
+| LTB + `gnn`, every site answered | 74.7 % | 74.6 ± 1.0 % | 42.6 % |
+| LTB + (d), threshold for 80 % | 70.0 % | 70.0 ± 0.9 % | 88.8 % |
+| LTB + `text`, threshold for 80 % | 70.3 % | 70.1 ± 3.7 % | 88.2 % |
+| LTB + `gnn`, threshold for 80 % | 70.1 % | 69.8 ± 4.0 % | 87.9 % |
+| ceiling: LTB + every right target of those sites | 92.1 % | 92.1 ± 3.7 % | 97.3 % |
+
+PyCG alone finds more of the runtime graph than any completed LTB graph, with
+lower precision than the thresholded ones. A completed graph gets one answer
+per site and keeps LTB's own answers; PyCG lists several targets per call. Of
+the 2 587 edges only LTB + PyCG has, against LTB + `gnn`: 941 are further
+targets of a site answered right, 828 are at sites LTB had resolved, 644 at
+sites the model got wrong, 174 have no explicit call site. The `gnn` graph has
+669 edges the other lacks. `report.md` also has the 90 % thresholds.
+
+## Error analysis (`errors.py`)
+
+```bash
+uv run python pipeline/errors.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates \
+    --baselines ~/dl_work/v2/runs/<date>-step2-baselines-r2 --models ~/dl_work/v2/runs/<date>-step4-models-cpu
+```
+
+Nothing is trained; it reads saved predictions. Run of 2026-12-19.
+
+Where LTB stops, by the form of the call (executed src sites that reached a
+project function; the last three columns are shares of the unresolved ones):
+
+| call | sites | LTB right | unresolved | PyCG has the target | (d) Top-1 | `gnn` Top-1 |
+|---|---|---|---|---|---|---|
+| `self.m()` | 4 816 | 80.1 % | 795 | 87.2 % | 89.4 % | 91.9 % |
+| `super().m()` | 317 | 0 % | 317 | 96.5 % | 96.5 % | 97.2 % |
+| `self.x.m()` | 1 159 | 0 % | 1 157 | 78.8 % | 62.7 % | 66.2 % |
+| `parameter.m()` | 765 | 0 % | 763 | 60.2 % | 79.9 % | 83.7 % |
+| `imported.m()` | 891 | 9.2 % | 807 | 92.2 % | 97.1 % | 96.4 % |
+| `other_variable.m()` | 1 625 | 7.0 % | 1 500 | 76.3 % | 74.3 % | 79.1 % |
+| `expression.m()` | 212 | 0 % | 212 | 61.8 % | 75.0 % | 73.1 % |
+| `f()`, imported name | 2 333 | 90.8 % | 179 | 93.3 % | 95.5 % | 90.5 % |
+| `f()`, parameter | 166 | 7.8 % | 149 | 83.9 % | 74.5 % | 67.1 % |
+| `f()`, other name | 4 328 | 81.1 % | 791 | 88.6 % | 83.1 % | 82.7 % |
+| called result, `getattr` | 73 | 0 % | 73 | 53.4 % | 50.7 % | 43.8 % |
+
+The 1 232 wrong answers of `gnn`, by the first rule that fits: the targets are
+only in test code 520 (390 of them in supervisor), same name in an unrelated
+class 191, same name in the same class family 212, indirect call 149, target is
+no candidate 105, constructor 51, another name chosen 4. 936 have a right
+target among the first five.
+Without supervisor, 130 of 829 (16 %) have their targets only in test code,
+not 42 %.
+
+Sixty random wrong answers out of the 607 whose target is a candidate and not
+only a test fake, read by hand: what would have given the right answer?
+(95 % Wilson intervals)
+
+| | sites | share |
+|---|---|---|
+| A: the type or function value is written in the same function, class or file | 5 | 8 % (4-18) |
+| B: it comes from elsewhere in the src code, and only one target is possible | 16 | 27 % (17-39) |
+| C: several targets are valid; input, configuration or a registry decides | 36 | 60 % (47-71) |
+| D: PyCG already gave one target, the right one | 3 | 5 % (2-14) |
+
+Better type information could reach A + B: 35 % (24-48), or 27 % if every
+doubtful label is counted as C. That is about 210 of the 607 sites, at most
+some 3 points of Top-1 (2-4). An AI assistant labelled the
+sites; a second one, blind to those labels, agreed on 57 of 60 (Cohen's kappa
+0.91) and got 19 sites for A + B. No person has checked them yet. Some sites
+come from the same few lines of one project, so the intervals are optimistic.
+The analysis looks at test-fold errors: a model designed from it needs new
+projects for a clean test.
+
 ## Tracer backends
 
 | | `monitoring` (Python ≥ 3.12, default) | `setprofile` (3.11 fallback) |
