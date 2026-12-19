@@ -17,7 +17,8 @@ precision (``ltb_correct``) and can serve as extra training signal.
 Matching rules (see docs/CALL_SITES.md):
   callee → node   (path, co_firstlineno) == (path, decorated_line_start),
                   confirmed by qualname; else unique (path, qualname)
-  call   → site   exact (path, line, end_line, col, end_col)
+  call   → site   exact (path, line, end_line, col, end_col), except the hidden
+                  ``__exit__`` call of a ``with`` block (``is_hidden_exit``)
 """
 
 from __future__ import annotations
@@ -86,6 +87,18 @@ class NodeIndex:
         return None, 'missing'
 
 
+def is_hidden_exit(rec: dict, site: dict) -> bool:
+    """CPython gives the ``__exit__`` call that ends ``with f():`` the position
+    of ``f()``, so it would pass for a callee of ``f()``. By name only: an alias
+    (``__exit__ = close``) is not seen, and a wrapper's ``fn(*a)`` around an
+    ``__exit__`` is taken for one. Neither occurs at a call site of the dataset."""
+    exits = ('__exit__', '__aexit__')
+    if site['callee_name'] in exits:
+        return False
+    names = [ref[2] or ref[1] for ref in (rec['callee'], rec.get('unwrapped')) if ref]
+    return any(n.rsplit('.', 1)[-1] in exits for n in names)
+
+
 def align(graph: dict, records: list[dict], unwrap: bool = True,
           test_roots: tuple[str, ...] = ()) -> tuple[list[dict], list[dict], dict]:
     nodes = NodeIndex(graph)
@@ -142,11 +155,13 @@ def align(graph: dict, records: list[dict], unwrap: bool = True,
             if caller_node:
                 edges[(caller_node, label_node)] += n
 
+        if site is not None and is_hidden_exit(rec, site):
+            site = None
         if site is None:
             # Implicit calls have no syntactic site: class bodies
-            # (__build_class__), decorator application, 3.12's super()
-            # inside LOAD_SUPER_ATTR. Only a *project* callee lost here is a
-            # real alignment failure.
+            # (__build_class__), decorator application, the __exit__ of a
+            # with block, 3.12's super() inside LOAD_SUPER_ATTR. Only a
+            # *project* callee lost here is a real alignment failure.
             if label_node and rec['role'] in _LABEL_ROLES:
                 st['drop_no_site_project_callee'] += n
                 lost_examples.append({'caller': rec['caller'], 'pos': rec['pos'],

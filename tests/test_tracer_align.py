@@ -78,11 +78,11 @@ def _find_py312() -> str | None:
     return None
 
 
-def _collect(tmp_path: Path, python: str, backend: str):
+def _collect(tmp_path: Path, python: str, backend: str, core: str = CORE):
     project = tmp_path / 'proj'
     (project / 'pkg').mkdir(parents=True)
     (project / 'pkg' / '__init__.py').write_text('')
-    (project / 'pkg' / 'core.py').write_text(CORE)
+    (project / 'pkg' / 'core.py').write_text(core)
     out = tmp_path / 'traces'
     script = DRIVER.format(tracer=str(ROOT / 'pipeline' / 'tracer'),
                            project=str(project), out=str(out), backend=backend)
@@ -159,6 +159,103 @@ def test_runtime_edges_use_node_ids(collected):
     backend, graph, headers, rows, edges, stats = collected
     ids = {n['id'] for n in graph['nodes']}
     assert edges and all(e['source'] in ids and e['target'] in ids for e in edges)
+
+
+WITH = textwrap.dedent('''\
+    import io
+
+
+    class CM:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+
+    def make():
+        return CM()
+
+
+    def apply(items):
+        with make():
+            pass
+        with io.StringIO():
+            pass
+        cm = make()
+        cm.__exit__(None, None, None)
+''')
+
+
+@pytest.mark.parametrize('python_backend', BACKENDS)
+def test_hidden_exit_of_a_with_block_is_not_a_label(tmp_path, python_backend):
+    """CPython gives the ``__exit__`` call that ends ``with f():`` f()'s position."""
+    graph, _, rows, edges, stats = _collect(tmp_path, *python_backend, core=WITH)
+    made = [r for r in rows if r['text'] == 'make()']
+    assert len(made) == 2 and all(_qn(r) == {'make'} and r['observations'] == 1 for r in made)
+    assert not any('__exit__' in c for r in rows for c in r['library_callees'])
+    # written out, it is an ordinary call
+    assert _qn(_row(rows, 'cm.__exit__(None, None, None)')) == {'CM.__exit__'}
+    # the call did happen: it stays in the runtime graph, and is counted as lost
+    name = {n['id']: n.get('qualname') for n in graph['nodes']}
+    assert {(name[e['source']], name[e['target']], e['count']) for e in edges} >= {('apply', 'CM.__exit__', 2)}
+    assert [x['callee'][2] for x in stats['observations']['lost_project_call_examples']] == ['CM.__exit__']
+
+
+HIDDEN = textwrap.dedent('''\
+    import asyncio
+    import functools
+
+
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*args):
+            return fn(*args)
+        return wrapper
+
+
+    class Wrapped:
+        def __enter__(self):
+            return self
+
+        @deco
+        def __exit__(self, *exc):
+            return False
+
+
+    class Async:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+
+    def make_wrapped():
+        return Wrapped()
+
+
+    def make_async():
+        return Async()
+
+
+    async def main():
+        async with make_async():
+            pass
+
+
+    def apply(items):
+        with make_wrapped():
+            pass
+        asyncio.run(main())
+''')
+
+
+@pytest.mark.skipif(_find_py312() is None, reason='needs Python 3.12+ for sys.monitoring')
+def test_hidden_exit_may_be_decorated_or_async(tmp_path):
+    _, _, rows, *_ = _collect(tmp_path, _find_py312(), 'monitoring', core=HIDDEN)
+    assert _qn(_row(rows, 'make_wrapped()')) == {'make_wrapped'}     # the wrapper's own name is not __exit__
+    assert _qn(_row(rows, 'make_async()')) == {'make_async'}
 
 
 @pytest.mark.skipif(_find_py312() is None, reason='needs Python 3.12+ for sys.monitoring')
