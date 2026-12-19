@@ -52,9 +52,16 @@ than 0/1 are reported.
 
 ```bash
 uv run python pipeline/batch.py --work ~/dl_work --jobs 4        # all of projects.json
-uv run python pipeline/headroom.py --data ~/dl_work/data --scope src --pooled-only
-uv run python pipeline/dataset.py --data ~/dl_work/data --out ~/dl_work/dataset --folds 5
+uv run python pipeline/headroom.py --data ~/dl_work/v2/data --scope src --pooled-only
+uv run python pipeline/dataset.py --data ~/dl_work/v2/data --out ~/dl_work/v2/dataset --folds 5
 ```
+
+Every number in this README is from `~/dl_work/v2`, the 2026-12-14 run with
+corrected labels; `~/dl_work/data` and `~/dl_work/dataset` hold the old ones.
+After a change in `align.py`, `realign.py --work ~/dl_work --out ~/dl_work/v2`
+rebuilds the labels from the saved graphs and traces into a new work
+directory (seconds; no test suite runs, the old one is only read). Give that
+directory as `--work` / `--data` from then on.
 
 `projects.json` is DyPyBench's 50-project list with licences: 46 permissive,
 4 excluded (GPL ×3, no licence ×1). Each project gets **one hour for
@@ -109,6 +116,71 @@ In code: `dataset.select(examples, meta, f, config)` → train/val/test with
 roles; `dataset.cv_summary({f: [correct, ...]})` → micro average over all
 test sites + mean ± sd over folds. Report both.
 
+## Candidates (`pycg_run.py`, `candidates.py`, `candidates_report.py`)
+
+```bash
+uv run python pipeline/pycg_run.py --work ~/dl_work/v2 --name step1-pycg
+uv run python pipeline/candidates.py --work ~/dl_work/v2 --pycg ~/dl_work/v2/runs/<date>-step1-pycg
+uv run python pipeline/candidates_report.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates
+```
+
+Each run gets its own `runs/<date>-<name>/` with a `manifest.json` and is
+never overwritten. Candidates of a site, Python functions only, each with the
+sources that gave it: `name` (same-named function), `class` (the called name
+is a project class: its own or inherited `__init__`), `pycg` (a target PyCG
+1.0.0 reports at exactly this position), and, only if these give nothing,
+`arity` (every function that accepts the call's arguments). The candidates
+come from `graph.json` and PyCG's output alone. `candidates.py` uses the
+labels only to choose which sites to write: the examples, plus the executed
+unresolved src sites that reached only library code.
+
+Run of 2026-12-19 (corrected labels, `~/dl_work/v2`), share of the 6 743
+evaluation sites with a right target among the candidates (a site without one
+counts as a miss in every metric):
+
+| sources | ceiling |
+|---|---|
+| name | 77.0 % |
+| PyCG | 80.4 % |
+| name + PyCG | 96.0 % |
+| name + class + PyCG | 96.4 % |
+| + arity where those are empty (157 sites) | 98.4 % |
+
+Candidates per site: median 2, p90 16, max 6 338 (an arity site).
+
+## Evaluation and rule baselines (`evaluate.py`, `baselines.py`)
+
+```bash
+uv run python pipeline/baselines.py --work ~/dl_work/v2 --candidates ~/dl_work/v2/runs/<date>-step1-candidates
+```
+
+`evaluate.py` defines the metrics for the baselines and the models alike (see
+its docstring): 6 743 sites in every denominator; precision and coverage also
+count the 30 392 executed src sites that reached only library code, where any
+answer is wrong. Predictions per site are saved in the run directory.
+
+| method (run of 2026-12-19) | Top-1 | MRR | Recall@5 | Top-1 over folds | resolved at the 90 % target |
+|---|---|---|---|---|---|
+| (a) LTB as is | 0 % | 0 | 0 % | 0 % | 0 % |
+| (b) same name, nearest import first | 51.0 % | 0.608 | 73.0 % | 51.7 ± 12.1 % | 0 % |
+| (c) PyCG | 70.1 % | 0.748 | 80.1 % | 69.5 ± 11.8 % | 18.1 % (precision 83.7 %) |
+| (d) PyCG, then name / class / arity | 79.9 % | 0.867 | 94.8 % | 79.8 ± 12.3 % | 18.0 % (precision 84.0 %) |
+
+The threshold is picked on the validation fold; on the test folds no method
+keeps 90 % precision.
+
+`report.md` also gives Top-1 minus (d) on the same sites, with a 95 % interval
+from resampling projects: (c) −9.8 points (−14.1 to −5.9). The ± over folds
+says how much the folds differ, not how sure a difference is. 737 sites have
+all their targets in test code (fakes defined by the tests); on the other
+6 006, (d) reaches 87.1 %.
+
+Import order and one project: at the 1 249 sites where PyCG gives several
+targets, a random pick among them would be right more often (expected 671
+against 537; (d) 81.9 %, computed after the run). That comes from the test
+fakes in supervisor. Without supervisor import order is better (461 against
+416), as it is over the 6 006 sites (497 against 443).
+
 ## Tracer backends
 
 | | `monitoring` (Python ≥ 3.12, default) | `setprofile` (3.11 fallback) |
@@ -138,8 +210,9 @@ backend, Python version and diagnostics.
   - `label_kind` — `project` · `library` (only stdlib / third-party / C:
     LTB was right to abstain) · `unmapped` (lambda, comprehension) · `aux_only`.
 - `runtime_edges.jsonl` — function-level runtime call graph (node ids, with
-  decorated functions unwrapped) — the reference for edge-level recall, the
-  only level at which PyCG/JARVIS can be compared.
+  decorated functions unwrapped) — the reference for edge-level recall. PyCG
+  1.0.0 also reports line and column per call, so it can be compared at
+  call-site level too.
 - `stats.json` — alignment, coverage and label statistics (below).
 
 ## What to report from `stats.json`
@@ -175,16 +248,17 @@ them right / |P|; headroom = 1 − recall; `src` = call sites outside test code.
 Run of 2026-12-14 — LTB `c8c661f` (pinned), DyPyBench, 38 of 46 permissive
 projects; 8 dropped (install ×5: thefuck, python-future, graphene,
 elasticsearch-dsl-py, pyvips; broken suite ×2: uvicorn, black; no commit
-before the pin date ×1: akshare — see `runs.jsonl`), pooled:
+before the pin date ×1: akshare — see `runs.jsonl`). Labels rebuilt on
+2026-12-19 without the hidden `__exit__` calls (see "Matching rules"); pooled:
 
 | scope | P | recall | headroom | unresolved | instantiation | name-cand recall | unique & right | no name cand |
 |---|---|---|---|---|---|---|---|---|
-| all | 62 157 | 37.8 % | 62.2 % | 38 170 | 5 391 | 90.6 % | 31.4 % | 6.8 % |
-| **src** | 16 693 | **58.1 %** | **41.9 %** | 6 751 | 511 | 83.2 % | 30.0 % | 12.6 % |
+| all | 62 131 | 37.8 % | 62.2 % | 38 148 | 5 383 | 90.6 % | 31.4 % | 6.8 % |
+| **src** | 16 685 | **58.1 %** | **41.9 %** | 6 743 | 510 | 83.3 % | 30.1 % | 12.6 % |
 
-Per project (src, P ≥ 30, n = 37): recall median 60 %, IQR 46–70 %,
+Per project (src, P ≥ 30, n = 35): recall median 60 %, IQR 44–70 %,
 range 31–89 %. LTB precision on executed resolved sites: 97.4 % pooled
-(657 / 25 308 wrong), median 99.0 %. Name-candidate columns are over
+(641 / 24 349 wrong), median 99.1 %. Name-candidate columns are over
 unresolved, non-instantiation sites.
 
 The run of 2026-11-17 (37 projects, LTB without relative-import resolution)
@@ -192,8 +266,8 @@ gave src recall 53.0 % / headroom 47.0 % (7 520 unresolved src sites); the
 fix in LTB `217a814` resolves ≈ 770 of them. That run's data is gone.
 
 5-fold CV (`dataset.py --folds 5`, seed 13): 22–24 train projects per
-rotation; test sites per fold 896 / 1 733 / 1 540 / 1 231 / 1 351 (6 751 in
-all = every unresolved src site; 6 240 without instantiation); train
+rotation; test sites per fold 895 / 1 733 / 1 533 / 1 231 / 1 351 (6 743 in
+all = every unresolved src site; 6 233 without instantiation); train
 A 3.5–4.5 k, B 19–29 k, C 16–20 k, D 32–44 k examples.
 
 ## Matching rules
@@ -203,6 +277,9 @@ A 3.5–4.5 k, B 19–29 k, C 16–20 k, D 32–44 k examples.
 - call → site: exact `(path, line, end_line, col, end_col)` from
   `co_positions()` of the CALL instruction. On 3.11 `f_lasti` points into the
   CALL's inline cache; the tracer walks back to the CALL opcode.
+- The `__exit__` call that ends `with f():` has the position of `f()` in
+  CPython. It is not taken as a callee of `f()` (recognised by name:
+  `__exit__`, `__aexit__`); it stays in `runtime_edges.jsonl`.
 
 ## Limitations
 
