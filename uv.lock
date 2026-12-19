@@ -45,6 +45,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "ltb" },
+    { name = "pycg" },
 ]
 
 [package.dev-dependencies]
@@ -53,7 +54,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ltb", git = "file:///Users/bedia/LTB?rev=c8c661fbec037bf2dcdbc805a9385f70d90187a7" }]
+requires-dist = [
+    { name = "ltb", git = "file:///Users/bedia/LTB?rev=c8c661fbec037bf2dcdbc805a9385f70d90187a7" },
+    { name = "pycg", specifier = "==1.0.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.0.2" }]
@@ -568,6 +572,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e9/e6/78ebbb10a8c8e4b61a59249394a4a594c1a7af95593dc933a349c8d00964/pyasn1_modules-0.4.2.tar.gz", hash = "sha256:677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6", size = 307892, upload-time = "2025-03-28T02:41:22.17Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/47/8d/d529b5d697919ba8c11ad626e835d4039be708a35b0d22de83a269a6682c/pyasn1_modules-0.4.2-py3-none-any.whl", hash = "sha256:29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a", size = 181259, upload-time = "2025-03-28T02:41:19.028Z" },
+]
+
+[[package]]
+name = "pycg"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/b6/9bd9319aa9bf88afcbe09344ac1b621a00a0015efce7e3d0b3794c7eef23/pycg-1.0.0.tar.gz", hash = "sha256:7f6e1cb1f44728d09096e4cc0d88f76802207a6e4ad025825c76e65bbde30210", size = 2466104, upload-time = "2026-11-29T07:17:36.959Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c9/fb/11900d9c9208b84cd6feff6e692ee14c57f9dda6efba9dee0551c647fb82/pycg-1.0.0-py3-none-any.whl", hash = "sha256:fe3a093cfa22298b50c58bf1ed9a74f45a89b01ed92e6255f60697d4a8ef4886", size = 2611764, upload-time = "2026-11-29T07:17:35.354Z" },
 ]
 
 [[package]]
