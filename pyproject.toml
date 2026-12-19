@@ -9,6 +9,9 @@ dependencies = [
     "ltb",
     # Second static analyser: candidate source and baseline (pipeline/pycg_run.py).
     "pycg==1.0.0",
+    "torch==2.10.0",
+    "torch-geometric==2.8.1",
+    "transformers==5.27.1",
 ]
 
 [tool.uv.sources]
