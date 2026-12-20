@@ -25,8 +25,8 @@ ranker names a right target first at 81.7\,\% of them. The same model without
 message passing reaches 81.8\,\%, and a rule that combines PyCG with name
 matching reaches 79.9\,\%; neither model is shown to beat the rule. Without PyCG
 the GNN falls to 63.3\,\%. At the level
-of edges, PyCG alone recovers 85.2\,\% of the runtime graph, more than any graph
-we complete. A reading of 60 wrong answers suggests why more modelling would
+of edges, PyCG alone recovers 85.2\,\% of the runtime graph, more than LTB
+completed by a model or by that rule. A reading of 60 wrong answers suggests why more modelling would
 help little: in 60\,\% of them several targets are statically valid. The
 contributions are the dataset, the negative result and an analysis of where
 static resolution fails.
@@ -37,8 +37,9 @@ Call graphs underpin impact analysis, refactoring tools and guardrails for AI
 coding agents. In Python the target of a call often depends on the type of an
 object, on a function passed as a value or on a decorator, so an analyser that
 does not run the code must either guess or abstain. Our own analyser,
-LTB~\cite{ltb}, abstains. On executed call sites outside test code it is right
-at 58.1\,\%, wrong at 1.5\,\% and silent at 40.4\,\%.
+LTB~\cite{ltb}, abstains. On executed call sites outside test code that reach a
+project function, it is right at 58.1\,\%, wrong at 1.5\,\% and silent at
+40.4\,\%.
 
 We study whether the silent part can be learned. The label of an unresolved site
 is the set of functions it called while the project's own tests ran. A model
@@ -60,10 +61,10 @@ DyPyBench~\cite{dypybench}, a set of Python projects with runnable tests.
 
 \section{Dataset}
 \textbf{Projects.} Of the 50 DyPyBench projects, 46 have a permissive licence.
-Each is fixed at its last commit before 18 January 2023 and gets one hour for
+Each is fixed at its last commit up to 18 January 2023 and gets one hour for
 installation, tests and alignment. Thirty-eight succeed. Five of the others
-cannot be installed, two have broken test suites and one has no commit before
-the date.
+cannot be installed, in two fewer than half of the tests pass in our
+environment, and one has no commit up to that date.
 
 \textbf{Labels.} LTB gives the graph of each project (functions, classes, calls,
 inheritance, imports) and the exact position of every call. The tests run under
@@ -79,7 +80,7 @@ set. Another 30\,392 unresolved sites reached only library code; there,
 abstaining is right. Unresolved sites inside test code (31\,405) are used for
 training only.
 
-\textbf{Splits.} Projects are spread over five folds of similar size. Each
+\textbf{Splits.} The projects form five folds of seven or eight, stratified by size. Each
 rotation trains on three folds, selects on one and tests on one, so every
 project is tested once by models that never saw it.
 
@@ -150,7 +151,8 @@ changes Top-1 by $-0.1$ points ($-1.3$ to $+0.9$). One project, pyfilesystem2,
 accounts for 75 of the 125 net sites the \texttt{gnn} gains over (d).
 
 \textbf{Abstention.} With a threshold chosen for 90\,\% precision on the
-validation fold, \texttt{gnn} resolves 34.2\,\% of the sites and (d) 18.0\,\%.
+validation fold, \texttt{gnn} answers 34.2\,\% of the sites correctly and (d)
+18.0\,\%.
 On the test folds, however, precision falls to 78.0\,\% and 84.0\,\%, counting
 any answer at a library-only site as wrong. A threshold does not carry over
 reliably to new projects.
@@ -198,7 +200,8 @@ rest, 12.3 points (8.3 to 18.8), is partly due to the candidates: the order of
 is 7.2 points (4.8 to 10.9) above that rule, so it learns more than name
 matching. We added this last comparison after seeing the results, and it does
 not tell whether the gain comes from the graph or from the text. With PyCG, no
-such advantage over (d) is shown.
+such advantage over (d) is shown, and the \texttt{gnn} without PyCG stays 16.6
+points (9.6 to 22.8) below (d).
 
 \begin{table}[t]
 \caption{Call graphs against 16\,814 runtime edges}
@@ -256,7 +259,7 @@ called result, \texttt{getattr} & 0.0 & 73 & 50.7 & 43.8 \\
 \end{tabular}
 
 \vspace{2pt}
-\footnotesize LTB right: \% of all executed sites of that form. (d) and
+\footnotesize LTB right: \% of all executed sites of that form that reach a project function. (d) and
 \texttt{gnn}: Top-1 in \% at the unresolved ones.
 \end{table}
 
@@ -280,7 +283,7 @@ function, class or file. In 16 it comes from elsewhere in the project, but only
 one target is possible. In 36 (60\,\%, interval 47 to 71) several targets are
 statically valid, and input, configuration or a registry decides. In 3 PyCG had
 already given the single right target. Perfect type information could thus fix
-about 35\,\% (24 to 48) of the 607, which is at most some 3 points of Top-1. For
+about 35\,\% (24 to 48) of the 607, which is about 3 points of Top-1 (2 to 4). For
 the 60\,\%, a single ranked answer is the wrong form of output, and a set of
 targets would be more useful.
 
@@ -307,7 +310,8 @@ resolve, without manual work. On these labels a GNN ranks targets well, but not
 demonstrably better than PyCG combined with name matching. About 60\,\% of its
 gain over name matching depends on PyCG's output; neither the graph nor the code
 embeddings, each removed on its own, have an effect we can show. Without PyCG
-the GNN does beat a rule with the same candidates. For this analyser, better static
+the GNN does beat a rule with the same candidates, in a comparison added after
+we had seen the results. For this analyser, better static
 rules are the cheaper next step, and in many of the errors that remain more than
 one target is valid. Code: \todo{URL, how LTB is provided}.
 

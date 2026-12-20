@@ -445,7 +445,7 @@ backend, Python version and diagnostics.
 ### Data sets
 
 - **Evaluation projects**: permissively licensed DyPyBench projects, pinned
-  like DyPyBench does (last commit before 2023-01-18), tests run with
+  like DyPyBench does (last commit up to 2023-01-18), tests run with
   Python 3.12 (`monitoring` backend).
 - **LTB is a development / validation set only**, never one of the 20
   projects: it is unpublished, it is the analyser under test, and its
