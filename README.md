@@ -1,8 +1,9 @@
 # callgraph-gnn — completing static call graphs with runtime supervision
 
 Code for *Completing Static Call Graphs with Runtime-Supervised Graph Neural
-Networks* (Deep Learning course project 2026; proposal:
-`proposals/p1_call_graph_completion.tex`). It produces, per project, the call
+Networks* (Deep Learning course project 2026;
+`proposals/p1_call_graph_completion.tex` is an early draft of the proposal, not
+the version that was submitted). It produces, per project, the call
 sites a static analyser (LTB) leaves unresolved, labelled with the callees
 observed at runtime.
 

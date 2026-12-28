@@ -101,10 +101,22 @@ Its authors report about 69.9\,\% recall on their own benchmark.
 JARVIS~\cite{jarvis} is a later rule-based tool, which we did not run.
 AutoPruner~\cite{autopruner} and Utture et al.~\cite{utture} use learning to
 \emph{remove} false edges from Java call graphs; we \emph{add} missing ones.
-GRAPHIA~\cite{graphia} is the closest work: it ranks targets for unresolved
-JavaScript calls with a GNN over the program graph. Type4Py~\cite{type4py}
-predicts Python types but produces no call edges. Our projects come from
-DyPyBench~\cite{dypybench}, a set of Python projects with runnable tests.
+Type4Py~\cite{type4py} predicts Python types but produces no call edges.
+
+Two works are closest to ours. GRAPHIA~\cite{graphia} ranks targets for
+unresolved JavaScript calls with a GNN over the program graph. It learns from
+the edges of a static tool, optionally with edges observed in tests, and its
+main result is measured on held-out edges of the static tool. For Python,
+InferCG~\cite{infercg} collects candidates by name and arity and lets a
+prompted large language model (LLM) remove the implausible ones, without
+running the code. In contrast, we label Python call sites that the analyser
+could not resolve with the targets observed at runtime, test only on projects
+unseen in training, and compare the GNN with a rule that ranks the same
+candidates.
+
+Our projects come from DyPyBench~\cite{dypybench}, a set of Python projects
+with runnable tests. Its authors compare static and dynamic call graphs; we add
+labels for single call sites.
 
 \section{Dataset}
 \textbf{Projects.} Of the 50 DyPyBench projects, 46 have a permissive licence.
@@ -378,7 +390,8 @@ Labels exist only for code that tests execute, and tests rarely reach every
 target. The evaluation set is defined by one analyser; a stronger LTB would
 leave fewer and harder sites. Much of the models' gain over name matching
 depends on PyCG's output. The ablations reuse settings chosen for the full model, which may not be
-the best for a reduced one. UniXcoder may have seen the test
+the best for a reduced one. Two comparisons named in our proposal are missing:
+JARVIS and an LLM filter in the style of InferCG. UniXcoder may have seen the test
 projects during pre-training. With 37 projects that have evaluation sites, a
 gain of 2 points is at the limit of what we can detect. Training again matters
 too: six networks of the same setting, averaged three against three, differ by
@@ -403,7 +416,7 @@ not redistribute the projects' code: the repository lists each DyPyBench project
 with its licence and the rule that fixes its commit, so the projects can be
 fetched again. \todo{where the labels are shared, and how LTB is provided}
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{11}
 \footnotesize
 \bibitem{ltb} LTB: code graph intelligence platform (authors' own tool), 2026.
 \bibitem{pycg} V. Salis \emph{et al.}, ``PyCG: Practical call graph generation
@@ -418,6 +431,9 @@ false-positives from static call graphs,'' in \emph{Proc. ICSE}, 2022.
 \bibitem{graphia} M. H. M. Bhuiyan \emph{et al.}, ``Call me maybe: Enhancing
 JavaScript call graph construction using graph neural networks,''
 arXiv:2506.18191, 2025.
+\bibitem{infercg} D. Xiang \emph{et al.}, ``InferCG: Enhancing Python call graph
+generation via static analysis and large language models,'' \emph{ACM Trans.
+Softw. Eng. Methodol.}, vol.~35, no.~12, 2026.
 \bibitem{type4py} A. M. Mir \emph{et al.}, ``Type4Py: Practical deep similarity
 learning-based type inference for Python,'' in \emph{Proc. ICSE}, 2022.
 \bibitem{dypybench} I. Bouzenia \emph{et al.}, ``DyPyBench: A benchmark of
