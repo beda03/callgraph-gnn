@@ -1,8 +1,13 @@
 \documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}   % Times, bold and typewriter also under XeTeX (tectonic)
 \usepackage{cite}
 \usepackage{url}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 % Every \todo must be gone before submission.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
@@ -10,7 +15,7 @@
 
 \title{Completing Static Call Graphs with\\Runtime-Supervised Graph Neural Networks}
 
-\author{\IEEEauthorblockN{\todo{name, student no.}}
+\author{\IEEEauthorblockN{Bedia Ayseki (Student No.\ 20240809005)}
 \IEEEauthorblockA{Deep Learning Course Project 2026 --- Route 1 (own dataset)}}
 
 \maketitle
@@ -23,7 +28,8 @@ observed call with its static call site, and obtain 6\,743 evaluation sites that
 our analyser LTB cannot resolve. Under cross-validation by project, a GraphSAGE
 ranker names a right target first at 81.7\,\% of them. The same model without
 message passing reaches 81.8\,\%, and a rule that combines PyCG with name
-matching reaches 79.9\,\%; neither model is shown to beat the rule. Without PyCG
+matching reaches 79.9\,\%; neither model is shown to beat the rule, and a
+stronger rule, added after the results, keeps up with both. Without PyCG
 the GNN falls to 63.3\,\%. At the level
 of edges, PyCG alone recovers 85.2\,\% of the runtime graph, more than LTB
 completed by a model or by that rule. A reading of 60 wrong answers suggests why more modelling would
@@ -43,10 +49,51 @@ project function, it is right at 58.1\,\%, wrong at 1.5\,\% and silent at
 
 We study whether the silent part can be learned. The label of an unresolved site
 is the set of functions it called while the project's own tests ran. A model
-ranks the project functions that could be the target. Our proposal expected a
+ranks the project functions that could be the target
+(Fig.~\ref{fig:pipeline}). Our proposal expected a
 graph neural network (GNN) to beat rule-based baselines. It also named a
 fallback: if the GNN did not, the dataset and an analysis of static failures
 would be the contribution. This paper reports that second outcome.
+Our contributions are:
+\begin{itemize}
+\item a dataset of 6\,743 call sites in 38 Python projects that LTB leaves
+unresolved, labelled by running the projects' own tests, without manual work;
+\item a comparison of rules, a text model and a GNN on the same candidates,
+under cross-validation by project and with ablations: neither model is shown
+to beat a rule built on PyCG, and the graph adds no effect we can show;
+\item an analysis of where static resolution fails, by form of the call and
+by reading 60 wrong answers.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=1.6mm]},
+  box/.style={draw, rounded corners=2pt, align=center, text width=22mm,
+    minimum height=8mm, inner sep=2pt},
+  res/.style={box, fill=black!8}]
+\node[box] (src) {Project code\\(38 projects)};
+\node[box, right=5mm of src] (ltb) {LTB: graph and\\call sites};
+\node[box, right=5mm of ltb] (cand) {Unresolved site\\and its candidates};
+\node[box, below=6mm of src] (test) {Its tests, under\\a tracer};
+\node[box, right=5mm of test] (obs) {Observed calls,\\bytecode position};
+\node[box, right=5mm of obs] (lab) {Label: functions\\the site called};
+\node[box, below=6mm of lab] (model) {Rules, \texttt{text},\\\texttt{gnn} rank them};
+\node[res, left=5mm of model] (rank) {Ranked targets};
+\draw[->] (src) -- (ltb);
+\draw[->] (ltb) -- (cand);
+\draw[->] (src) -- (test);
+\draw[->] (test) -- (obs);
+\draw[->] (obs) -- (lab);
+\draw[->] (ltb.south east) -- (lab.north west);
+\draw[->] (cand.east) -- ++(3mm,0) |- (model.east);
+\draw[->] (model) -- (rank);
+\draw[->, dashed] (lab) -- (model);
+\end{tikzpicture}
+\caption{Labels come from the projects' own tests: the bytecode position of an
+observed call links it to LTB's call site. Every method ranks the same
+candidates; the labels (dashed) train the models and score every method.}
+\label{fig:pipeline}
+\end{figure}
 
 \section{Related Work}
 PyCG~\cite{pycg} builds Python call graphs with rules that track assignments.
@@ -198,10 +245,45 @@ right candidate falls from 98.4\,\% to 95.5\,\%, and Top-1 to 63.3\,\%. About
 rest, 12.3 points (8.3 to 18.8), is partly due to the candidates: the order of
 (d), applied to the same lists without PyCG, reaches 56.1\,\%. The \texttt{gnn}
 is 7.2 points (4.8 to 10.9) above that rule, so it learns more than name
-matching. We added this last comparison after seeing the results, and it does
-not tell whether the gain comes from the graph or from the text. With PyCG, no
-such advantage over (d) is shown, and the \texttt{gnn} without PyCG stays 16.6
-points (9.6 to 22.8) below (d).
+matching, but not more than a few rules. A stronger rule sorts the same
+candidates by what the models also see: PyCG's targets first, then, for
+\texttt{self.m()}, the caller's own class before its superclasses and
+subclasses, for \texttt{super().m()} the superclasses, then the candidates that
+accept the call's arguments, and for a call on another object the candidates
+outside the caller's class. Without PyCG it reaches 63.7\,\%, and the
+\texttt{gnn} is 0.3 points (${-}1.7$ to $+1.2$) below it. With PyCG it reaches
+82.1\,\%, 2.2 points (1.0 to 4.0) above (d), and the \texttt{gnn} is 0.4 points
+(${-}1.4$ to $+1.0$) below it. We added these comparisons after seeing the
+results, and the stronger rule was written after studying these projects; it
+has not been tested on new ones. The \texttt{gnn} without PyCG stays 16.6
+points (9.6 to 22.8) below (d). Fig.~\ref{fig:rules} sets the models beside the
+rules, with PyCG and without it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  scale only axis, width=0.6\columnwidth, height=50mm,
+  xbar, bar width=2.6mm, xmin=0, xmax=100,
+  xlabel={Top-1 at 6\,743 sites (\%)}, xlabel style={font=\footnotesize},
+  y dir=reverse, ymin=0.4, ymax=9.6,
+  ytick={1,2,3,4,5,7,8,9},
+  yticklabels={(b) name,(d) PyCG + name,\texttt{text},\texttt{gnn},stronger rule$^*$,
+    (d) order$^\dagger$,\texttt{gnn}$^\dagger$,stronger rule$^{*\dagger}$},
+  ticklabel style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  every node near coord/.append style={/pgf/number format/.cd,fixed,fixed zerofill,precision=1},
+  axis lines*=left, xmajorgrids, major grid style={black!15}]
+\addplot[bar shift=0pt, fill=black!25, draw=black!60] coordinates {
+  (51.0,1) (79.9,2) (81.8,3) (81.7,4) (56.1,7) (63.3,8)};
+\addplot[bar shift=0pt, fill=white, draw=black] coordinates {(82.1,5) (63.7,9)};
+\end{axis}
+\end{tikzpicture}
+\caption{The models and the rules, with PyCG (top) and without it
+($^\dagger$: PyCG removed from inputs and candidates). $^*$Added after we had
+seen the results.}
+\label{fig:rules}
+\end{figure}
 
 \begin{table}[t]
 \caption{Call graphs against 16\,814 runtime edges}
@@ -309,11 +391,17 @@ Runtime observation gives exact labels for calls that static analysis cannot
 resolve, without manual work. On these labels a GNN ranks targets well, but not
 demonstrably better than PyCG combined with name matching. About 60\,\% of its
 gain over name matching depends on PyCG's output; neither the graph nor the code
-embeddings, each removed on its own, have an effect we can show. Without PyCG
-the GNN does beat a rule with the same candidates, in a comparison added after
-we had seen the results. For this analyser, better static
+embeddings, each removed on its own, have an effect we can show. In comparisons
+added after we had seen the results, a rule that also checks the arguments and
+the class of the caller keeps up with the GNN, with PyCG and without it. For this analyser, better static
 rules are the cheaper next step, and in many of the errors that remain more than
-one target is valid. Code: \todo{URL, how LTB is provided}.
+one target is valid.
+
+\textbf{Code and data.} The pipeline that builds the dataset, trains the models
+and evaluates them is at \url{https://github.com/beda03/callgraph-gnn}. We do
+not redistribute the projects' code: the repository lists each DyPyBench project
+with its licence and the rule that fixes its commit, so the projects can be
+fetched again. \todo{where the labels are shared, and how LTB is provided}
 
 \begin{thebibliography}{10}
 \footnotesize
