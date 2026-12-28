@@ -1,5 +1,5 @@
 """
-The four rule baselines, evaluated with evaluate.py.
+The rule baselines, evaluated with evaluate.py.
 
     python pipeline/baselines.py --work ~/dl_work/v2 --candidates <run dir of candidates.py> --name step2-baselines
 
@@ -8,14 +8,31 @@ The four rule baselines, evaluated with evaluate.py.
   pycg       (c) PyCG's targets in the same order; abstains if it has none
   pycg+name  (d) PyCG's targets, then the other name / class candidates, then
                  arity candidates; the same candidates the models rank
+  strong     the same candidates, sorted by the information the models also
+             get (``StrongRule``; fixed 21.12.2026 in docs/devam_plani.md,
+             written after the results of (d) and the models were known)
 
 Order inside each group (``Proximity``), from the graph's IMPORTS edges:
 same file < imported by name (it or its class) < its file is imported < 2, 3,
 ... files away < not reachable; ties by directory distance, then path, line.
 
+The strong rule sorts by these keys, the first that differs decides:
+  1. PyCG named the candidate (only where PyCG is in the candidates)
+  2. not an arity candidate
+  3. by the form of the call: ``super().m()``: in a superclass of the caller's
+     class first; ``self.m()`` / ``cls.m()``: the caller's own class, then a
+     superclass, then a subclass, then the rest
+  4. the candidate accepts the call's arguments
+  5. a call on another object (``x.m()``, ``self.x.m()``): not in the
+     caller's own class first
+  6. the order of (d) (``Proximity``)
+Class relations as in features.py: classes by line range, superclasses and
+subclasses through INHERITS. The form of the call from ``callee_kind`` and
+``callee_obj`` of the graph's ``call_sites[]``. All static.
+
 Nothing here is tuned. Confidence of an answer = how often answers of its kind
-(source, number of candidates in the group, import level, and for (d) whether
-PyCG names a non-project target) were right on the rotation's *training*
+(source, number of candidates in the group, import level, and for (d) and
+the strong rule whether PyCG names a non-project target) were right on the rotation's *training*
 projects, library-only sites included.
 """
 
@@ -32,8 +49,9 @@ import runs
 from dataset import fold_split
 from pycg_run import CALLABLE
 
-METHODS = ('ltb', 'name', 'pycg', 'pycg+name')
+METHODS = ('ltb', 'name', 'pycg', 'pycg+name', 'strong')
 REFERENCE = 'pycg+name'          # (d): sees the same candidates as the models
+STRONG = 'strong'
 UNREACHABLE = 10 ** 6
 
 
@@ -106,19 +124,80 @@ def _groups(method: str, cands: dict[str, list[str]]) -> list[tuple[str, list[st
             ('arity', [i for i, s in cands.items() if 'arity' in s])]
 
 
+def _kind(method: str, source: str, n: int, level: int, pycg_status: str) -> tuple:
+    size = '1' if n == 1 else '2' if n == 2 else '3-5' if n <= 5 else '6+'
+    return (source, size, 4 if level == UNREACHABLE else min(level, 3),
+            method in (REFERENCE, STRONG) and pycg_status == 'outside')
+
+
 def answer(method: str, cands: dict[str, list[str]], pycg_status: str, file: str, near: Proximity,
            reverse_ties: bool = False) -> dict:
-    """Ranking, and the kind of its first answer (None: abstains)."""
+    """Ranking, and the kind of its first answer (None: abstains). Not for the strong rule."""
     ranked, kind = [], None
     for source, ids in _groups(method, cands):
         ids = near.rank(file, ids, reverse_ties)
         if ids and kind is None:
-            n, level = len(ids), near.level(file, ids[0])
-            size = '1' if n == 1 else '2' if n == 2 else '3-5' if n <= 5 else '6+'
-            kind = (source, size, 4 if level == UNREACHABLE else min(level, 3),
-                    method == 'pycg+name' and pycg_status == 'outside')
+            kind = _kind(method, source, len(ids), near.level(file, ids[0]), pycg_status)
         ranked += ids
     return {'ranked': ranked, 'kind': kind}
+
+
+# ── the strong rule ───────────────────────────────────────────────────────
+
+def call_form(site: dict) -> str:
+    """'super', 'self' (``self.m()``, ``cls.m()``), 'object' (a call on another
+    object) or 'other' (a plain name, a called result, getattr)."""
+    kind, obj = site['callee_kind'], site['callee_obj']
+    if kind == 'super':
+        return 'super'
+    if kind == 'self' or (kind == 'attribute' and obj == 'cls'):
+        return 'self'
+    return 'object' if kind == 'attribute' else 'other'
+
+
+def source_of(sources: list[str]) -> str:
+    """The group a candidate is in for (d) and for the strong rule's confidence."""
+    return 'pycg' if 'pycg' in sources else 'arity' if 'arity' in sources else 'name'
+
+
+class StrongRule:
+    """The strong rule on one project's graph (see the module's docstring)."""
+
+    def __init__(self, graph: dict):
+        import features                  # here, not at the top: features imports this module
+        self.graph = features.ProjectGraph(graph)
+        self.near = self.graph._proximity
+        self.call_sites = {s['id']: s for s in graph['call_sites']}
+
+    def rank(self, site_id: str, cands: dict[str, list[str]], reverse_ties: bool = False) -> list[str]:
+        g, s = self.graph, self.call_sites[site_id]
+        form = call_form(s)
+        caller = g.index.get(s['caller'])
+        own, sup, sub = g._related(None if caller is None else g.class_of[caller]).T
+        fits = g._accepts(candidates.arity_key(s))
+        sign = -1 if reverse_ties else 1
+
+        def key(i: str) -> tuple:
+            k = g.index[i]
+            if form == 'super':
+                family = 0 if sup[k] else 1
+            elif form == 'self':
+                family = 0 if own[k] else 1 if sup[k] else 2 if sub[k] else 3
+            else:
+                family = 0
+            return ('pycg' not in cands[i], 'arity' in cands[i], family, not fits[k],
+                    form == 'object' and bool(own[k]), *self.near.near(s['path'], i), sign * self.near.position[i])
+        return sorted(cands, key=key)
+
+    def answer(self, site_id: str, cands: dict[str, list[str]], pycg_status: str,
+               reverse_ties: bool = False) -> dict:
+        ranked = self.rank(site_id, cands, reverse_ties)
+        if not ranked:
+            return {'ranked': [], 'kind': None}
+        source = source_of(cands[ranked[0]])
+        n = sum(source_of(x) == source for x in cands.values())
+        level = self.near.level(self.call_sites[site_id]['path'], ranked[0])
+        return {'ranked': ranked, 'kind': _kind(STRONG, source, n, level, pycg_status)}
 
 
 def confidences(train: list[dict], answers: dict):
@@ -153,11 +232,13 @@ def all_answers(work: Path, candidates_run: Path, sites: list[dict], reverse_tie
     for s in sites:
         by_project[s['project']].append(s)
     for project, mine in by_project.items():
-        near = Proximity(json.loads((work / 'data' / project / 'graph.json').read_text(encoding='utf-8')))
+        graph = json.loads((work / 'data' / project / 'graph.json').read_text(encoding='utf-8'))
+        near, strong = Proximity(graph), StrongRule(graph)
         for s in mine:
             k = evaluate.key(s)
             for m in METHODS:
-                a = answer(m, cands[k], status[k], s['path'], near, reverse_ties)
+                a = (strong.answer(s['site_id'], cands[k], status[k], reverse_ties) if m == STRONG
+                     else answer(m, cands[k], status[k], s['path'], near, reverse_ties))
                 out[m][k] = {**a, 'ranked': a['ranked'][:1]} if s['library'] else a
     return out
 
