@@ -109,7 +109,10 @@ the edges of a static tool, optionally with edges observed in tests, and its
 main result is measured on held-out edges of the static tool. For Python,
 InferCG~\cite{infercg} collects candidates by name and arity and lets a
 prompted large language model (LLM) remove the implausible ones, without
-running the code. In contrast, we label Python call sites that the analyser
+running the code. Its authors report gains over PyCG of up to 13.9\,\% in average
+recall and 5.0\,\% in average F1, on selected projects and on DyPyBench. These
+figures are not directly comparable with ours: they rate whole call graphs, while
+our main metric ranks targets at the sites LTB leaves unresolved. In contrast, we label Python call sites that the analyser
 could not resolve with the targets observed at runtime, test only on projects
 unseen in training, and compare the GNN with a rule that ranks the same
 candidates.
