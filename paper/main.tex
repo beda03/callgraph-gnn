@@ -414,10 +414,14 @@ rules are the cheaper next step, and in many of the errors that remain more than
 one target is valid.
 
 \textbf{Code and data.} The pipeline that builds the dataset, trains the models
-and evaluates them is at \url{https://github.com/beda03/callgraph-gnn}. We do
-not redistribute the projects' code: the repository lists each DyPyBench project
-with its licence and the rule that fixes its commit, so the projects can be
-fetched again. \todo{where the labels are shared, and how LTB is provided}
+and evaluates them is at \url{https://github.com/beda03/callgraph-gnn}. LTB is not
+public, so the dataset cannot be rebuilt from scratch. We share what it produced
+instead: the graphs, with the labels, candidates, embeddings, trained models and
+predictions; a script recomputes our main results from them. \todo{address of the
+data} We do not redistribute the projects' source files, but the graphs and
+labels contain names, signatures and the text of call expressions, under the
+projects' licences, which are included. The repository lists the licence and
+commit of each project, so the source can be fetched again.
 
 \begin{thebibliography}{11}
 \footnotesize

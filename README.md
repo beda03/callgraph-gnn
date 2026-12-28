@@ -8,25 +8,55 @@ sites a static analyser (LTB) leaves unresolved, labelled with the callees
 observed at runtime.
 
 ```
-static   LTB graph + call_sites[]         ltb analyze (pinned dependency, pipeline/ltb.py)
+static   LTB graph + call_sites[]         ltb analyze (not public, pipeline/ltb.py)
 dynamic  test suite under ltb_trace       pipeline/tracer/ltb_trace.py
 align    labels, runtime edges, stats     pipeline/align.py
 ```
 
-## LTB dependency
+## Reproduce the paper's results
 
-LTB is a separate, independent analyser and the system under test. This
-repository pins one LTB commit in `pyproject.toml` (`[tool.uv.sources]`) and
-calls it only through its CLI (`ltb analyze <dir> --output graph.json`); the
-graph's `call_sites[]` format is the contract (LTB: `docs/CALL_SITES.md`).
-Every `stats.json` and `runs.jsonl` record carries `ltb.version` and
-`ltb.commit`. To move to a newer LTB: change `rev`, `uv sync`, and rebuild
-the dataset — LTB's resolver decides which sites are unresolved, so labels
-from two LTB commits must not be mixed. `LTB_BIN` overrides the command.
+No LTB, no training and no source code of the projects is needed, only this
+repository and the data package (graphs, labels, candidates, embeddings, saved
+models and predictions):
 
 ```bash
-uv sync                 # Python 3.12 env with the pinned LTB
-uv run pytest           # tracer, alignment, dataset tests
+uv sync                 # Python 3.12 environment
+uv run pytest
+uv run python pipeline/reproduce.py --work <the unpacked data package>
+```
+
+`reproduce.py` runs the rules again, lets the 30 saved models predict their test
+folds again, scores the saved predictions of the ablations, and compares Table I
+and the Top-1 values of Table II and Fig. 2 with the paper. The package is a work directory:
+the commands below run on it too (`--work <package>`), training included. The
+exceptions need the projects' source code (`pycg_run.py`, `embed.py`) or LTB
+(`collect.py`, `batch.py`); their outputs are in the package.
+
+The package is not public yet; its address will be given here.
+
+`package.py` makes it. The projects' source files are not in it. Names,
+signatures and the text of call expressions are, under the projects' own
+licences, which are included. Docstrings, decorators and default values are
+removed from the graphs; no experiment reads them. `projects.json` gives the
+repository, licence and commit of every project.
+
+## LTB
+
+LTB is a separate, independent analyser and the system under test. **It is not
+public, so the dataset cannot be rebuilt from scratch without it**; the graphs it
+made are shared instead. It is called only through its CLI
+(`ltb analyze <dir> --output graph.json`), and only by `collect.py`; the graph's
+`call_sites[]` format is the contract. Every `stats.json` and `runs.jsonl` record
+carries `ltb.version` and `ltb.commit`. All results here are from LTB `c8c661f`:
+its resolver decides which sites are unresolved, so labels from two LTB commits
+must not be mixed.
+
+With access to LTB, install that commit into this environment and keep `uv sync`
+from removing it, so that the records show which LTB was used:
+
+```bash
+uv pip install "ltb @ git+file:///path/to/LTB@c8c661fbec037bf2dcdbc805a9385f70d90187a7"
+uv run --no-sync python pipeline/batch.py --work <dir>
 ```
 
 ## Run
@@ -412,7 +442,7 @@ backend, Python version and diagnostics.
 
 ## Outputs (`--out`)
 
-- `graph.json` — LTB graph incl. `call_sites[]` (see `docs/CALL_SITES.md`).
+- `graph.json` — LTB graph incl. `call_sites[]`.
 - `traces/trace.<pid>.jsonl` — aggregated runtime calls (header + one row per
   distinct caller-position-callee, with a count).
 - `labels.jsonl` — one row per LTB call site that ran. Key fields:
@@ -446,7 +476,7 @@ backend, Python version and diagnostics.
 ### Data sets
 
 - **Evaluation projects**: permissively licensed DyPyBench projects, pinned
-  like DyPyBench does (last commit up to 2023-01-18), tests run with
+  like DyPyBench does (last commit up to 2023-01-18; the exact ones are in `projects.json`), tests run with
   Python 3.12 (`monitoring` backend).
 - **LTB is a development / validation set only**, never one of the 20
   projects: it is unpublished, it is the analyser under test, and its

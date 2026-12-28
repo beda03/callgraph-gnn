@@ -5,17 +5,12 @@ description = "Completing static Python call graphs with runtime-supervised grap
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    # The static analyser under test, pinned to one commit (see README, "LTB dependency").
-    "ltb",
     # Second static analyser: candidate source and baseline (pipeline/pycg_run.py).
     "pycg==1.0.0",
     "torch==2.10.0",
     "torch-geometric==2.8.1",
     "transformers==5.27.1",
 ]
-
-[tool.uv.sources]
-ltb = { git = "file:///Users/bedia/LTB", rev = "c8c661fbec037bf2dcdbc805a9385f70d90187a7" }
 
 [dependency-groups]
 dev = [

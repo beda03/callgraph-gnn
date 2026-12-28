@@ -5,7 +5,8 @@ Collect many projects with one hard wall-clock budget each; drop what stalls.
 
 For every permissively licensed project in ``projects.json``:
 
-  1. clone       blob-less clone, check out the last commit before the pin date
+  1. clone       blob-less clone, check out the project's ``commit``, else the last
+                 one before the pin date
   2. install     fresh Python 3.12 venv per attempt (uv), first attempt whose
                  ``pytest --collect-only`` is clean wins, else the one that
                  collects most tests. Attempts, in order:
@@ -146,7 +147,10 @@ def clone(p: dict, repo: Path, pin: str, log: Path, dl: Deadline) -> str:
         run(['git', '-C', str(repo), 'checkout', '-q', '-f', '-'], log, dl)  # back to a branch
     rc, head = run(['git', '-C', str(repo), 'rev-parse', '--abbrev-ref', 'origin/HEAD'], log, dl)
     branch = head.strip() if rc == 0 else 'HEAD'
-    rc, sha = run(['git', '-C', str(repo), 'rev-list', '-n1', f'--before={pin}', branch], log, dl)
+    if p.get('commit'):         # `--before` a bare date depends on the time of day of the run
+        rc, sha = 0, p['commit']
+    else:
+        rc, sha = run(['git', '-C', str(repo), 'rev-list', '-n1', f'--before={pin}', branch], log, dl)
     sha = sha.strip()
     if rc or not sha:
         raise RuntimeError(f'no commit before {pin}')

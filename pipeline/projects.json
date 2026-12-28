@@ -2,7 +2,7 @@
  "source": "DyPyBench text/github-url.txt (sola-st/DyPyBench, 50 projects)",
  "pin": {
   "before": "2023-01-18",
-  "rule": "last commit on the default branch before this date"
+  "rule": "last commit on the default branch up to this date; the commits this gave in the run of 2026-12-14 are in \"commit\" and are used as they are"
  },
  "licence_note": "SPDX from the GitHub API (2026-11-17); entries marked manual were read from the LICENSE file because GitHub reports NOASSERTION.",
  "projects": [
@@ -13,7 +13,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements_dev.txt"
+   "requirements": "requirements_dev.txt",
+   "commit": "2d170c31a3335c2e29578b42a5d62ef3efc5d7ee"
   },
   {
    "name": "pythonrobotics",
@@ -22,7 +23,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements/requirements.txt"
+   "requirements": "requirements/requirements.txt",
+   "commit": "15ab19688b2f6c03ee91a853f1f8cc9def84d162"
   },
   {
    "name": "flask-api",
@@ -31,7 +33,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "flask_api/tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "fdba680df667662e683bf69e0516e3ffef3f51bc"
   },
   {
    "name": "schedule",
@@ -40,7 +43,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "test_schedule.py",
-   "requirements": "requirements-dev.txt"
+   "requirements": "requirements-dev.txt",
+   "commit": "3eac646a8d2658929587d7454bd2c85696df254e"
   },
   {
    "name": "pillow",
@@ -49,7 +53,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "Tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "0635c180307850db3737e25e8efa49502bf38db6"
   },
   {
    "name": "supervisor",
@@ -58,7 +63,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "supervisor/tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "a7cb60d58b5eb610feb76c675208f87501d4bc4b"
   },
   {
    "name": "streamparse",
@@ -67,7 +73,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "test",
-   "requirements": "test-requirements.txt"
+   "requirements": "test-requirements.txt",
+   "commit": "aabd9d057f0fbf568d29199e3d25a6d30d62f132"
   },
   {
    "name": "dh-virtualenv",
@@ -86,7 +93,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "test",
-   "requirements": "requirements-dev.txt"
+   "requirements": "requirements-dev.txt",
+   "commit": "0550275026e2cf998545cdf472555a85e5909466"
   },
   {
    "name": "click",
@@ -95,7 +103,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements/tests.txt"
+   "requirements": "requirements/tests.txt",
+   "commit": "725e3e4a8da6f45441d48ec9f6a526583b6e162c"
   },
   {
    "name": "delegator.py",
@@ -104,7 +113,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "194aa92543fbdbfbae0bcc24ca217819a7805da2"
   },
   {
    "name": "python-patterns",
@@ -123,7 +133,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements.txt"
+   "requirements": "requirements.txt",
+   "commit": "2351d5ff2b068d7bcba6eaccde83bc90b0727c89"
   },
   {
    "name": "pydub",
@@ -132,7 +143,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "test/test.py",
-   "requirements": null
+   "requirements": null,
+   "commit": "996cec42e9621701edb83354232b2c0ca0121560"
   },
   {
    "name": "pyjwt",
@@ -141,7 +153,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "0a99cc2427c751275ea0002acca9ba0c07c25834"
   },
   {
    "name": "cerberus",
@@ -150,7 +163,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "cerberus/tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "a70b404e5bf164bb6eaf1d7f264957db4ab7d55c"
   },
   {
    "name": "python-diskcache",
@@ -159,7 +173,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements.txt"
+   "requirements": "requirements.txt",
+   "commit": "2d2cc8b39db3e0c0785dd304bde7902219d85ffe"
   },
   {
    "name": "errbot",
@@ -178,7 +193,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "test_requirements.txt"
+   "requirements": "test_requirements.txt",
+   "commit": "7e6d3fac197395b0a2b380cc60811536fe23626b"
   },
   {
    "name": "thefuck",
@@ -187,7 +203,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements.txt"
+   "requirements": "requirements.txt",
+   "commit": "ceeaeab94b5df5a4fe9d94d61e4f6b0bbea96378"
   },
   {
    "name": "python-future",
@@ -196,7 +213,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "af1db970b0879b59e7aeb798c27a623144561cff"
   },
   {
    "name": "python-decouple",
@@ -205,7 +223,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements.txt"
+   "requirements": "requirements.txt",
+   "commit": "9cc2f7e3b2f82d306b981975da2925f05a816f51"
   },
   {
    "name": "arrow",
@@ -214,7 +233,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements/requirements-tests.txt"
+   "requirements": "requirements/requirements-tests.txt",
+   "commit": "74a759b88447b6ecd9fd5de610f272c8fb6130a2"
   },
   {
    "name": "pudb",
@@ -223,7 +243,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "test",
-   "requirements": "requirements.dev.txt"
+   "requirements": "requirements.dev.txt",
+   "commit": "cd27015ae203307cec09adf336cfe237d03cc076"
   },
   {
    "name": "akshare",
@@ -241,7 +262,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "a47b97e4b98c809db55cbd283de21acba89fe186"
   },
   {
    "name": "pyfilesystem2",
@@ -250,7 +272,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "8ed9dc495d8ba2f83fbb2a1145d34d92e13644be"
   },
   {
    "name": "wtforms",
@@ -259,7 +282,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "96021e2574b82820a11a8ff6fa5367aebff88533"
   },
   {
    "name": "funcy",
@@ -272,7 +296,8 @@
    "extra_requirements": [
     "whatever>=0.7"
    ],
-   "note": "test dep whatever==0.6 does not import on Python 3.12 (code() signature); 0.7 does"
+   "note": "test dep whatever==0.6 does not import on Python 3.12 (code() signature); 0.7 does",
+   "commit": "5f23815f224e595b8a54822bcb330cd31a799c78"
   },
   {
    "name": "graphene",
@@ -281,7 +306,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "graphene/tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "52143473efad141f6700237ecce79b22e8ff4e41"
   },
   {
    "name": "geopy",
@@ -290,7 +316,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "test",
-   "requirements": null
+   "requirements": null,
+   "commit": "5e6e88839f8c1841e653dd2af620b2d63c601b7f"
   },
   {
    "name": "pyquery",
@@ -299,7 +326,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "ca860115ee15ad30367b6386ed6abc8f8801600e"
   },
   {
    "name": "requests",
@@ -308,7 +336,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements-dev.txt"
+   "requirements": "requirements-dev.txt",
+   "commit": "61c324da43dd8b775d3930d76265538b3ca27bc1"
   },
   {
    "name": "blinker",
@@ -317,7 +346,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "c074cdd06328b724bbe95c060373a57ff2e86b1f"
   },
   {
    "name": "zerorpc-python",
@@ -326,7 +356,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "be578354c09c43412d052c53de14745868bd0c4f"
   },
   {
    "name": "elasticsearch-dsl-py",
@@ -335,7 +366,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "5874ff6bd5a7a77086539159f041eb979b5235cc"
   },
   {
    "name": "marshmallow",
@@ -344,7 +376,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "9e995c30eda685f37e222e51db21841f269b57ef"
   },
   {
    "name": "pypdf",
@@ -353,7 +386,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements/dev.txt"
+   "requirements": "requirements/dev.txt",
+   "commit": "f494e61e96bef4952ebabd1817ad6a4d7cf6eef8"
   },
   {
    "name": "lektor",
@@ -362,7 +396,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "74bce9096116caffe27ab69327ed4ba274e66e1e"
   },
   {
    "name": "celery",
@@ -371,7 +406,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "t",
-   "requirements": "requirements/test.txt"
+   "requirements": "requirements/test.txt",
+   "commit": "e54780f8003a16295ff91009f6eb380d8c0e1a06"
   },
   {
    "name": "furl",
@@ -380,7 +416,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "774846234ff803606fdd289a7549f9b50b2b3677"
   },
   {
    "name": "moviepy",
@@ -389,7 +426,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "6b8523079f55cd6c4acc466ac4006fcf060f8136"
   },
   {
    "name": "webassets",
@@ -398,7 +436,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements-dev.pip"
+   "requirements": "requirements-dev.pip",
+   "commit": "6370997d54a5c7729bf6c251e21ee7fd722397e7"
   },
   {
    "name": "html2text",
@@ -417,7 +456,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": "requirements_dev.txt"
+   "requirements": "requirements_dev.txt",
+   "commit": "48eda22a4b3399b0a65677619b4938503cc207cb"
   },
   {
    "name": "mezzanine",
@@ -426,7 +466,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "e719286e06b5a9e376896ab7e4c27410c80c1586"
   },
   {
    "name": "code2flow",
@@ -435,7 +476,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "c2c22afe5e12f969cc256373bf8f4eec592dc762"
   },
   {
    "name": "pickledb",
@@ -444,7 +486,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests.py",
-   "requirements": null
+   "requirements": null,
+   "commit": "fd3776366dad7d0a3fc8854920894e1b29bd3c58"
   },
   {
    "name": "pyvips",
@@ -453,7 +496,8 @@
    "license_source": "github",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "f45a63fbf0ae8ff75ed5d8d121d54a0f78fc7860"
   },
   {
    "name": "structlog",
@@ -462,7 +506,8 @@
    "license_source": "manual (GitHub: NOASSERTION)",
    "permissive": true,
    "test_path": "tests",
-   "requirements": null
+   "requirements": null,
+   "commit": "bcfc7f9e60640c150bffbdaeed6328e582f93d1e"
   }
  ]
 }

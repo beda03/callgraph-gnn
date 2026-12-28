@@ -1,7 +1,8 @@
 """
 LTB, the static analyser, as an external tool.
 
-LTB is pinned to one commit in pyproject.toml and called only through its CLI
+LTB is not public and no dependency of this repository; only collect.py needs
+it (README, "LTB"). It is called only through its CLI
 (``ltb analyze <dir> --output graph.json``); the graph format, including
 ``call_sites[]``, is the contract (LTB's docs/CALL_SITES.md). Every dataset
 records which LTB produced it (``provenance()``), because LTB's resolver
@@ -29,7 +30,8 @@ def executable() -> str:
         return str(local)
     found = shutil.which('ltb')
     if not found:
-        raise RuntimeError('ltb not found: run `uv sync` (pyproject.toml pins it) or set LTB_BIN')
+        raise RuntimeError('ltb not found. LTB is not public; only building new graphs needs it, the shared '
+                           'data does not (README, "LTB"). If you have it, install it here or set LTB_BIN')
     return found
 
 
