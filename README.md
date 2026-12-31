@@ -32,7 +32,13 @@ the commands below run on it too (`--work <package>`), training included. The
 exceptions need the projects' source code (`pycg_run.py`, `embed.py`) or LTB
 (`collect.py`, `batch.py`); their outputs are in the package.
 
-The package is not public yet; its address will be given here.
+The package (302 MB, 740 MB unpacked) is attached to the release
+[data-v1](https://github.com/beda03/callgraph-gnn/releases/tag/data-v1):
+
+```bash
+curl -LO https://github.com/beda03/callgraph-gnn/releases/download/data-v1/callgraph-gnn-data.tar.gz
+tar xzf callgraph-gnn-data.tar.gz      # makes callgraph-gnn-data/
+```
 
 `package.py` makes it. The projects' source files are not in it. Names,
 signatures and the text of call expressions are, under the projects' own
